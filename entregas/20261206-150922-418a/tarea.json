@@ -1,0 +1,13 @@
+{
+  "id": "20261206-150922-418a",
+  "modelo": "qwen2.5-coder:7b",
+  "instruccion": "Escribe una función JavaScript sumar(a, b) que devuelva la suma de dos números. Responde solo con un bloque de código.",
+  "archivos_entrada": [],
+  "archivo": "entregas/20261206-150922-418a/qwen2.5-coder_7b/src/sumar.js",
+  "formato": "texto",
+  "bytes": 43,
+  "lineas": 3,
+  "segundos": 4.7,
+  "advertencias": [],
+  "creada": "2026-12-06T15:09:22.267Z"
+}
