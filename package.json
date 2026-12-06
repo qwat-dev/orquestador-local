@@ -4,7 +4,8 @@
   "description": "Servidor MCP que reparte tareas a modelos locales de Ollama, de a una, y deja las entregas en una carpeta de un repositorio git.",
   "scripts": {
     "start": "node src/principal.js",
-    "test": "node --test"
+    "test": "node --test",
+    "estres": "node pruebas/estres.js"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

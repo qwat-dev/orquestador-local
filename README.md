@@ -88,8 +88,11 @@ Reiniciar la app después de agregarlo.
 ## Pruebas
 
 ```
-npm test
+npm test          # 20 pruebas automáticas con un Ollama simulado
+npm run estres   # estrés: 2000 tareas simuladas (unos 3 a 4 minutos)
 ```
+
+Más ejemplos de uso y tiempos medidos en [docs/ejemplos.md](docs/ejemplos.md).
 
 ## Contribuir
 
