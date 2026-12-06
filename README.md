@@ -74,6 +74,8 @@ Reiniciar la app después de agregarlo.
 - Escribe solo dentro de `entregas/` y **nunca sobrescribe**: si el archivo existe, falla.
 - No escribe a través de enlaces simbólicos ni fuera del repositorio.
 - Lee solo texto de hasta 100 KB por archivo (máximo 10 archivos y 300 KB en total). Rechaza `.git`, `node_modules`, `.env*`, `.dev.vars` y `.ssh`.
+- La lista de rutas prohibidas no distingue mayúsculas y cubre claves habituales (`.aws`, `.npmrc`, `*.pem`, `id_rsa`, `credentials*`, etc.). Rechaza respuestas de más de 1 MB y no sigue redirecciones de Ollama.
+- La instrucción se guarda en `entregas/<id>/tarea.json`: no pongas secretos en ella. Más detalles y cómo reportar un problema en [SECURITY.md](SECURITY.md).
 - No tiene herramientas para borrar ni para cambiar de rama. El commit incluye solo la carpeta de la entrega.
 - Solo habla con Ollama en la misma máquina. Los modelos permitidos son una lista cerrada.
 - Por defecto apaga el razonamiento (`think: false`). Si el modelo no lo acepta, reintenta sin ese parámetro.

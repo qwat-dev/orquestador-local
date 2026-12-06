@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 const MAX_INSTRUCCION = 20000;
 const MAX_ENTRADAS = 10;
 const MAX_TOTAL_ENTRADAS = 300 * 1024;
+const MAX_BYTES_SALIDA = 1024 * 1024;
 const PATRON_ID = /^\d{8}-\d{6}-[a-f0-9]{4}$/;
 
 const limpiarNombre = (s) => s.replace(/[^a-zA-Z0-9._-]/g, '_');
@@ -128,6 +129,7 @@ export function crearGestor({ seguridad, ollama, git, modelosPermitidos, tiempoM
       });
       const texto = t.solo_codigo ? extraerCodigo(r.texto) : r.texto;
       if (texto.trim() === '') throw new Error('El modelo devolvió una respuesta vacía.');
+      if (Buffer.byteLength(texto) > MAX_BYTES_SALIDA) throw new Error(`La respuesta del modelo supera ${MAX_BYTES_SALIDA / 1024} KB; no se guarda.`);
       if (t.formato === 'json') {
         try {
           JSON.parse(texto);

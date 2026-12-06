@@ -145,3 +145,13 @@ test('listar y estado recuperan entregas de sesiones anteriores desde el disco',
 test('Ollama debe ser local', () => {
   assert.throws(() => crearOllama({ url: 'http://ejemplo.com:11434' }), /misma máquina/);
 });
+
+test('no guarda una respuesta que supera 1 MB', async () => {
+  const { falso, repo, gestor, terminada } = await montar({ opcionesOllama: { respuestas: { 'modelo-a': 'x'.repeat(1024 * 1024 + 10) } } });
+  const { id } = await gestor.iniciar({ modelo: 'modelo-a', instruccion: 'x', archivo_salida: 'src/grande.txt' });
+  const fin = await terminada(id);
+  assert.equal(fin.estado, 'error');
+  assert.match(fin.error, /supera 1024 KB/);
+  assert.equal(fs.existsSync(path.join(repo.dir, `entregas/${id}`)), false);
+  await falso.cerrar();
+});

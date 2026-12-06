@@ -20,6 +20,7 @@ export function crearOllama({ url = 'http://127.0.0.1:11434', fetchFn = fetch, k
         headers: cuerpo ? { 'content-type': 'application/json' } : undefined,
         body: cuerpo ? JSON.stringify(cuerpo) : undefined,
         signal: ctl.signal,
+        redirect: 'error', // una respuesta de Ollama nunca debe llevarnos a otro servidor
       });
       const texto = await resp.text();
       let datos;

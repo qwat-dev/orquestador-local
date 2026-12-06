@@ -67,3 +67,10 @@ test('rechaza que "entregas" sea un enlace simbólico', () => {
   assert.throws(() => seg.escribirEntrega('entregas/1/a.txt', 'x'), /enlace simbólico/);
   assert.deepEqual(fs.readdirSync(fuera), []);
 });
+
+test('rechaza secretos habituales, también con otras mayúsculas', () => {
+  const seg = crearSeguridad(proyecto());
+  const prohibidas = ['.ENV', 'config/.Env.local', '.NPMRC', 'ruta/.aws/credentials', 'id_rsa', 'a/b/id_ed25519', 'claves/servidor.pem', 'x.KEY', 'credentials.json', '.netrc', '.GIT/config', 'Node_Modules/x/index.js'];
+  for (const ruta of prohibidas) assert.throws(() => seg.normalizar(ruta), /no está permitida/, `debía rechazar "${ruta}"`);
+  for (const ruta of ['src/clave.js', 'README.md', 'docs/credenciales-ejemplo.md', 'keyboard.js']) assert.doesNotThrow(() => seg.normalizar(ruta), `no debía rechazar "${ruta}"`);
+});
