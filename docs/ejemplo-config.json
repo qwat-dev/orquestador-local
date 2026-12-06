@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "orquestador-local": {
+      "command": "node",
+      "args": ["/RUTA/A/orquestador-local/src/principal.js"],
+      "env": {
+        "ORQ_CARPETA": "/RUTA/AL/REPOSITORIO/DE/TRABAJO",
+        "ORQ_KEEP_ALIVE": "0"
+      }
+    }
+  }
+}

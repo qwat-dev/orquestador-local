@@ -1,0 +1,92 @@
+# orquestador-local
+
+Servidor MCP que reparte tareas a modelos locales de Ollama, **de a una**, y deja cada entrega como archivo en la carpeta `entregas/` de un repositorio git. Quien orquesta (Claude) escribe las instrucciones, revisa los archivos entregados, pide correcciones y fusiona lo que sirve.
+
+## Para qué sirve
+
+- Que los modelos locales trabajen en turnos y no compitan por la memoria (se descargan los demás modelos antes de cada tarea).
+- Que lo que generan quede en archivos y commits, y no pase por el contexto de Claude: la respuesta de cada herramienta es corta (id, ruta, tamaño, tiempo, commit).
+- Que nada existente se toque: solo se crean archivos nuevos dentro de `entregas/`.
+
+## Cómo se usa (flujo)
+
+1. Crear el repositorio del proyecto nuevo y clonarlo. Para cada proyecto nuevo, un repositorio nuevo.
+2. En el clon, crear la rama de entregas: `git switch -c entregas`. El servidor se niega a trabajar en `main` o `master`.
+3. Registrar este servidor en la app de Claude con `ORQ_CARPETA` apuntando al clon (ver más abajo).
+4. Claude deja el encargo (especificación, contratos) en el repositorio y lanza una tarea por modelo con `iniciar_tarea`.
+5. Cada entrega queda en `entregas/<id>/<modelo>/<archivo>` con su commit. Claude la revisa, devuelve correcciones como tareas nuevas y fusiona al código real.
+6. `publicar_entregas` sube la rama de entregas a GitHub, y la fusión a `main` se hace por pull request.
+
+## Instalación
+
+Requiere Node 20 o superior, Ollama abierto y git.
+
+```
+git clone <url-del-repo> orquestador-local
+cd orquestador-local
+npm install
+npm test
+```
+
+## Registro en la app de Claude
+
+Agregar un servidor MCP local con este formato (ver `docs/ejemplo-config.json`):
+
+```json
+{
+  "mcpServers": {
+    "orquestador-local": {
+      "command": "node",
+      "args": ["/RUTA/A/orquestador-local/src/principal.js"],
+      "env": { "ORQ_CARPETA": "/RUTA/AL/REPOSITORIO/DE/TRABAJO" }
+    }
+  }
+}
+```
+
+Reiniciar la app después de agregarlo.
+
+## Variables de entorno
+
+| Variable | Por defecto | Qué hace |
+|---|---|---|
+| `ORQ_CARPETA` | (obligatoria) | Repositorio de trabajo donde se leen entradas y se escriben entregas. |
+| `OLLAMA_URL` | `http://127.0.0.1:11434` | Solo se aceptan direcciones locales. |
+| `ORQ_MODELOS` | los 4 modelos del equipo | Lista separada por comas de modelos permitidos. |
+| `ORQ_KEEP_ALIVE` | `0` | Cuánto queda cargado un modelo tras la tarea (`0` lo descarga). |
+| `ORQ_TIEMPO_MAX_S` | `600` | Tiempo máximo por tarea, en segundos. |
+| `ORQ_GIT` | activo | `0` desactiva commits y la comprobación de rama. |
+| `ORQ_PERMITIR_PRINCIPAL` | no | `1` permite entregas en `main`/`master` (no recomendado). |
+
+## Herramientas
+
+| Herramienta | Qué hace |
+|---|---|
+| `listar_modelos` | Modelos permitidos, instalados y cargados en memoria. |
+| `iniciar_tarea` | Encola una tarea (modelo, instrucción, archivos de entrada, archivo de salida, `formato`, `solo_codigo`, `razonar`). Devuelve el id. |
+| `estado_tarea` | Estado, ruta, tamaño, tiempo y commit. No devuelve el contenido. |
+| `cancelar_tarea` | Cancela una tarea en cola o en ejecución. |
+| `listar_entregas` | Tareas recientes, también las de sesiones anteriores. |
+| `publicar_entregas` | `git push` de la rama actual. Nunca sube `main` ni `master`. |
+
+## Seguridad
+
+- Escribe solo dentro de `entregas/` y **nunca sobrescribe**: si el archivo existe, falla.
+- No escribe a través de enlaces simbólicos ni fuera del repositorio.
+- Lee solo texto de hasta 100 KB por archivo (máximo 10 archivos y 300 KB en total). Rechaza `.git`, `node_modules`, `.env*`, `.dev.vars` y `.ssh`.
+- No tiene herramientas para borrar ni para cambiar de rama. El commit incluye solo la carpeta de la entrega.
+- Solo habla con Ollama en la misma máquina. Los modelos permitidos son una lista cerrada.
+- Por defecto apaga el razonamiento (`think: false`). Si el modelo no lo acepta, reintenta sin ese parámetro.
+
+## Límites conocidos
+
+- Probado con un Ollama simulado (20 pruebas automáticas) y arrancando por stdio. **No se ha probado todavía con Ollama real**: los tiempos y el comportamiento de cada modelo hay que medirlos.
+- Los modelos pequeños cometen errores de dominio: toda entrega debe ser revisada antes de fusionarla.
+- Las tareas en curso y en cola se pierden si se cierra la app; las entregas terminadas quedan en git.
+- `publicar_entregas` usa tus credenciales de git; sin sesión iniciada falla sin pedir contraseña.
+
+## Pruebas
+
+```
+npm test
+```

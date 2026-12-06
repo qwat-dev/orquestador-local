@@ -1,0 +1,21 @@
+{
+  "name": "orquestador-local",
+  "version": "0.1.0",
+  "description": "Servidor MCP que reparte tareas a modelos locales de Ollama, de a una, y deja las entregas en una carpeta de un repositorio git.",
+  "scripts": {
+    "start": "node src/principal.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "type": "module",
+  "private": true,
+  "bin": {
+    "orquestador-local": "src/principal.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
