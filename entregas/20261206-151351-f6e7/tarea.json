@@ -1,0 +1,13 @@
+{
+  "id": "20261206-151351-f6e7",
+  "modelo": "granite3.1-moe:3b",
+  "instruccion": "Escribe una función JavaScript restar(a, b) que devuelva la resta de dos números. Responde solo con un bloque de código.",
+  "archivos_entrada": [],
+  "archivo": "entregas/20261206-151351-f6e7/granite3.1-moe_3b/src/restar.js",
+  "formato": "texto",
+  "bytes": 42,
+  "lineas": 3,
+  "segundos": 3.7,
+  "advertencias": [],
+  "creada": "2026-12-06T15:13:51.515Z"
+}
