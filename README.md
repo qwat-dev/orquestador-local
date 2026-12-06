@@ -80,7 +80,7 @@ Reiniciar la app después de agregarlo.
 
 ## Límites conocidos
 
-- Probado con un Ollama simulado (20 pruebas automáticas) y arrancando por stdio. **No se ha probado todavía con Ollama real**: los tiempos y el comportamiento de cada modelo hay que medirlos.
+- Probado con un Ollama simulado (20 pruebas automáticas) y, en una prueba corta, con Ollama real y 4 modelos (qwen2.5-coder:7b, granite3.1-moe:3b, nemotron-3-nano:4b-mlx y medgemma2:e4b) con tareas de una función; los tiempos con tareas largas no están medidos.
 - Los modelos pequeños cometen errores de dominio: toda entrega debe ser revisada antes de fusionarla.
 - Las tareas en curso y en cola se pierden si se cierra la app; las entregas terminadas quedan en git.
 - `publicar_entregas` usa tus credenciales de git; sin sesión iniciada falla sin pedir contraseña.
@@ -90,3 +90,11 @@ Reiniciar la app después de agregarlo.
 ```
 npm test
 ```
+
+## Contribuir
+
+Las mejoras son bienvenidas: abre un *issue* o un *pull request*. Antes de enviar cambios ejecuta `npm test` (debe pasar sin errores). Mantén las reglas de la sección Seguridad: no agregar herramientas que borren, cambien de rama o salgan de la máquina local.
+
+## Licencia
+
+[MIT](LICENSE)
