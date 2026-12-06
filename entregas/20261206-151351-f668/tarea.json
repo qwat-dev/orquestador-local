@@ -1,0 +1,13 @@
+{
+  "id": "20261206-151351-f668",
+  "modelo": "nemotron-3-nano:4b-mlx",
+  "instruccion": "Escribe una función JavaScript multiplicar(a, b) que devuelva el producto de dos números. Responde solo con un bloque de código.",
+  "archivos_entrada": [],
+  "archivo": "entregas/20261206-151351-f668/nemotron-3-nano_4b-mlx/src/multiplicar.js",
+  "formato": "texto",
+  "bytes": 45,
+  "lineas": 1,
+  "segundos": 2,
+  "advertencias": [],
+  "creada": "2026-12-06T15:13:51.804Z"
+}
