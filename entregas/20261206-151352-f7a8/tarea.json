@@ -1,0 +1,13 @@
+{
+  "id": "20261206-151352-f7a8",
+  "modelo": "medgemma2:e4b",
+  "instruccion": "Escribe una función JavaScript dividir(a, b) que devuelva la división de dos números y lance un Error si b es 0. Responde solo con un bloque de código.",
+  "archivos_entrada": [],
+  "archivo": "entregas/20261206-151352-f7a8/medgemma2_e4b/src/dividir.js",
+  "formato": "texto",
+  "bytes": 118,
+  "lineas": 6,
+  "segundos": 5.6,
+  "advertencias": [],
+  "creada": "2026-12-06T15:13:52.086Z"
+}
