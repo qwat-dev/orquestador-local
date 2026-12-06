@@ -48,7 +48,10 @@ export function crearGestor({ seguridad, ollama, git, modelosPermitidos, tiempoM
 
   function nuevoId() {
     const marca = new Date(ahora()).toISOString().replace(/[-:T]/g, '').slice(0, 14);
-    return `${marca.slice(0, 8)}-${marca.slice(8)}-${crypto.randomBytes(2).toString('hex')}`;
+    for (;;) {
+      const id = `${marca.slice(0, 8)}-${marca.slice(8)}-${crypto.randomBytes(2).toString('hex')}`;
+      if (!tareas.has(id)) return id;
+    }
   }
 
   async function iniciar({
