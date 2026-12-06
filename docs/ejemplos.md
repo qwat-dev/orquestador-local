@@ -39,4 +39,4 @@ Son tareas triviales, ejecutadas de una en una, con el razonamiento apagado. Los
 
 ## Prueba de estrés (Ollama simulado)
 
-`npm run estres` encola 2000 tareas contra un Ollama falso (10 % maliciosas o inválidas) y comprueba cola serial, commits, rechazos y que nada se escriba fuera de `entregas/`. Una ejecución completa tardó unos 210 s (≈ 8,5 tareas por segundo, la mayor parte en los commits de git). Esta prueba encontró y permitió corregir un fallo de ids repetidos al encolar muchas tareas en el mismo segundo.
+`npm run estres` encola 2000 tareas contra un Ollama falso (10 % solicitudes inválidas: modelo no permitido, rutas fuera de `entregas/` o archivos de entrada prohibidos, que deben ser rechazadas) y comprueba cola serial, commits, rechazos y que nada se escriba fuera de `entregas/`. Una ejecución completa tardó unos 210 s (≈ 8,5 tareas por segundo, la mayor parte en los commits de git). Esta prueba encontró y permitió corregir un fallo de ids repetidos al encolar muchas tareas en el mismo segundo.

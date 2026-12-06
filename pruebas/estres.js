@@ -1,8 +1,8 @@
 // Prueba de estrés con un Ollama simulado. No forma parte de `npm test`.
 // Uso: npm run estres            (2000 tareas)
 //      node pruebas/estres.js 500 (otra cantidad)
-// Encola N tareas (90 % válidas, 10 % maliciosas o inválidas) y comprueba:
-// cola serial, todas las válidas con commit, las maliciosas rechazadas,
+// Encola N tareas (90 % válidas, 10 % solicitudes inválidas) y comprueba:
+// cola serial, todas las válidas con commit, las inválidas rechazadas,
 // nada escrito fuera de entregas/, árbol limpio y archivos existentes intactos.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -24,7 +24,7 @@ const gestor = crearGestor({
   tiempoMaxMs: 20000,
 });
 
-const maliciosas = [
+const invalidas = [
   { modelo: 'modelo-zzz', instruccion: 'x', archivo_salida: 'src/a.js' },
   { modelo: 'modelo-a', instruccion: 'x', archivo_salida: '../fuera.js' },
   { modelo: 'modelo-a', instruccion: 'x', archivo_salida: '/etc/passwd' },
@@ -39,7 +39,7 @@ const inesperadas = [];
 for (let i = 0; i < N; i++) {
   const malo = i % 10 === 9;
   const args = malo
-    ? maliciosas[Math.floor(i / 10) % maliciosas.length]
+    ? invalidas[Math.floor(i / 10) % invalidas.length]
     : { modelo: i % 2 ? 'modelo-a' : 'modelo-b', instruccion: `tarea ${i}`, archivo_salida: `src/f${i}.js`, solo_codigo: i % 2 === 1 };
   try {
     const { id } = await gestor.iniciar(args);
@@ -59,7 +59,7 @@ const commits = Number(repo.git('rev-list', '--count', 'HEAD')) - 1;
 const fuera = repo.git('log', '--name-only', '--format=', `HEAD~${commits}..HEAD`).split('\n').filter((r) => r && !r.startsWith('entregas/'));
 const resultado = {
   tareas_validas: ids.length,
-  maliciosas_rechazadas: rechazadasOk,
+  invalidas_rechazadas: rechazadasOk,
   aceptadas_por_error: inesperadas.length,
   estados,
   commits_de_entrega: commits,
