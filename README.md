@@ -1,5 +1,7 @@
 # orquestador-local
 
+🇬🇧 [Read this in English](README.en.md)
+
 Servidor MCP que reparte tareas a modelos locales de Ollama, **de a una**, y deja cada entrega como archivo en la carpeta `entregas/` de un repositorio git. Quien orquesta (Claude) escribe las instrucciones, revisa los archivos entregados, pide correcciones y fusiona lo que sirve.
 
 ## Para qué sirve
@@ -16,6 +18,14 @@ Servidor MCP que reparte tareas a modelos locales de Ollama, **de a una**, y dej
 4. Claude deja el encargo (especificación, contratos) en el repositorio y lanza una tarea por modelo con `iniciar_tarea`.
 5. Cada entrega queda en `entregas/<id>/<modelo>/<archivo>` con su commit. Claude la revisa, devuelve correcciones como tareas nuevas y fusiona al código real.
 6. `publicar_entregas` sube la rama de entregas a GitHub, y la fusión a `main` se hace por pull request.
+
+## Primer éxito en 2 minutos
+
+1. `git clone` este repositorio, luego `npm ci` y `npm test`.
+2. Crea un repositorio de trabajo vacío, clónalo y entra en una rama: `git switch -c entregas`.
+3. Registra el servidor en tu cliente MCP con `ORQ_CARPETA` apuntando a ese clon (ver [Registro](#registro-en-la-app-de-claude)).
+4. Con Ollama abierto y un modelo instalado, pídele a Claude: *«Lista los modelos y encarga a `qwen2.5-coder:7b` una función `sumar(a, b)` en `src/sumar.js`, solo código»*.
+5. Revisa `entregas/<id>/<modelo>/src/sumar.js` y su commit.
 
 ## Instalación
 
@@ -106,6 +116,22 @@ npm run estres   # estrés: 2000 pruebas simuladas (unos 3 a 4 minutos)
 ```
 
 Más ejemplos de uso y tiempos medidos en [docs/ejemplos.md](docs/ejemplos.md).
+
+## Preguntas frecuentes
+
+**¿Necesita internet o una cuenta en la nube?** No para trabajar: solo habla con Ollama en tu propia máquina. La única operación de red es `publicar_entregas`, que hace `git push` con tus credenciales.
+
+**¿Con qué clientes funciona?** Es un servidor MCP por stdio. Está probado con la app de Claude; otros clientes MCP que ejecuten servidores locales deberían funcionar, pero no están probados.
+
+**¿Puede borrar o sobrescribir mis archivos?** No: no tiene herramientas para borrar, no sobrescribe y escribe solo en `entregas/` (ver Seguridad).
+
+**¿Por qué una tarea a la vez?** Para que los modelos no compitan por la memoria. Antes de cada tarea se descargan los demás modelos.
+
+**¿Puedo usar otros modelos?** Sí, con `ORQ_MODELOS` (lista separada por comas). Solo se aceptan los de esa lista.
+
+**¿Qué tan fiable es lo que entrega un modelo pequeño?** Puede equivocarse: revisa cada entrega antes de fusionarla.
+
+**¿Cómo reporto una vulnerabilidad?** En privado, desde Security → Report a vulnerability (ver [SECURITY.md](SECURITY.md)).
 
 ## Contribuir
 
