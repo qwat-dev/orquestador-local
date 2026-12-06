@@ -80,7 +80,7 @@ Reiniciar la app después de agregarlo.
 
 ## Límites conocidos
 
-- Probado con un Ollama simulado (20 pruebas automáticas y una prueba de estrés de 2000 tareas: 1800 válidas y 200 solicitudes inválidas (modelo no permitido, rutas fuera de `entregas/` o archivos de entrada prohibidos), `npm run estres`) y, en una prueba corta, con Ollama real y 4 modelos (qwen2.5-coder:7b, granite3.1-moe:3b, nemotron-3-nano:4b-mlx y medgemma2:e4b) con tareas de una función; los tiempos con tareas largas no están medidos.
+- Probado con un Ollama simulado (20 pruebas automáticas y una prueba de estrés de 2000 pruebas simuladas, `npm run estres`: 1800 con solicitudes válidas y 200 con solicitudes inválidas que deben ser rechazadas, como modelo no permitido, rutas fuera de `entregas/` o archivos de entrada prohibidos) y, en una prueba corta, con Ollama real y 4 modelos (qwen2.5-coder:7b, granite3.1-moe:3b, nemotron-3-nano:4b-mlx y medgemma2:e4b) con tareas de una función; los tiempos con tareas largas no están medidos.
 - Los modelos pequeños cometen errores de dominio: toda entrega debe ser revisada antes de fusionarla.
 - Las tareas en curso y en cola se pierden si se cierra la app; las entregas terminadas quedan en git.
 - `publicar_entregas` usa tus credenciales de git; sin sesión iniciada falla sin pedir contraseña.
@@ -89,7 +89,7 @@ Reiniciar la app después de agregarlo.
 
 ```
 npm test          # 20 pruebas automáticas con un Ollama simulado
-npm run estres   # estrés: 2000 tareas simuladas (unos 3 a 4 minutos)
+npm run estres   # estrés: 2000 pruebas simuladas (unos 3 a 4 minutos)
 ```
 
 Más ejemplos de uso y tiempos medidos en [docs/ejemplos.md](docs/ejemplos.md).
