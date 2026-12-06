@@ -24,9 +24,19 @@ Requiere Node 20 o superior, Ollama abierto y git.
 ```
 git clone <url-del-repo> orquestador-local
 cd orquestador-local
-npm install
+npm ci
 npm test
 ```
+
+`npm ci` instala exactamente las versiones de `package-lock.json`. Para usar una versión revisada, descarga una [versión etiquetada](../../releases) en vez de `main`.
+
+## Antes de usarlo
+
+- Revisa el código antes de ejecutarlo: es un programa que escribe archivos y hace `git commit` en tu máquina.
+- Apúntalo a un repositorio de trabajo aparte, sin datos sensibles ni credenciales.
+- Ollama debe quedar solo en tu máquina (`127.0.0.1`); la herramienta rechaza otras direcciones.
+- Revisa cada entrega antes de fusionarla: los modelos pequeños se equivocan.
+- Si encuentras una vulnerabilidad, repórtala en privado como indica [SECURITY.md](SECURITY.md).
 
 ## Registro en la app de Claude
 
@@ -82,7 +92,7 @@ Reiniciar la app después de agregarlo.
 
 ## Límites conocidos
 
-- Probado con un Ollama simulado (20 pruebas automáticas y una prueba de estrés de 2000 pruebas simuladas, `npm run estres`: 1800 con solicitudes válidas y 200 con solicitudes inválidas que deben ser rechazadas, como modelo no permitido, rutas fuera de `entregas/` o archivos de entrada prohibidos) y, en una prueba corta, con Ollama real y 4 modelos (qwen2.5-coder:7b, granite3.1-moe:3b, nemotron-3-nano:4b-mlx y medgemma2:e4b) con tareas de una función; los tiempos con tareas largas no están medidos.
+- Probado con un Ollama simulado (22 pruebas automáticas y una prueba de estrés de 2000 pruebas simuladas, `npm run estres`: 1800 con solicitudes válidas y 200 con solicitudes inválidas que deben ser rechazadas, como modelo no permitido, rutas fuera de `entregas/` o archivos de entrada prohibidos) y, en una prueba corta, con Ollama real y 4 modelos (qwen2.5-coder:7b, granite3.1-moe:3b, nemotron-3-nano:4b-mlx y medgemma2:e4b) con tareas de una función; los tiempos con tareas largas no están medidos.
 - Los modelos pequeños cometen errores de dominio: toda entrega debe ser revisada antes de fusionarla.
 - Las tareas en curso y en cola se pierden si se cierra la app; las entregas terminadas quedan en git.
 - `publicar_entregas` usa tus credenciales de git; sin sesión iniciada falla sin pedir contraseña.
@@ -90,7 +100,8 @@ Reiniciar la app después de agregarlo.
 ## Pruebas
 
 ```
-npm test          # 20 pruebas automáticas con un Ollama simulado
+npm test          # 22 pruebas automáticas con un Ollama simulado
+npm run auditoria # avisa de dependencias con vulnerabilidades conocidas
 npm run estres   # estrés: 2000 pruebas simuladas (unos 3 a 4 minutos)
 ```
 
@@ -98,7 +109,7 @@ Más ejemplos de uso y tiempos medidos en [docs/ejemplos.md](docs/ejemplos.md).
 
 ## Contribuir
 
-Las mejoras son bienvenidas: abre un *issue* o un *pull request*. Antes de enviar cambios ejecuta `npm test` (debe pasar sin errores). Mantén las reglas de la sección Seguridad: no agregar herramientas que borren, cambien de rama o salgan de la máquina local.
+Las mejoras son bienvenidas: abre un *issue* o un *pull request*. Antes de enviar cambios ejecuta `npm test` (debe pasar sin errores). Guía y lista de seguridad en [CONTRIBUTING.md](CONTRIBUTING.md). Mantén las reglas de la sección Seguridad: no agregar herramientas que borren, cambien de rama o salgan de la máquina local.
 
 ## Licencia
 
