@@ -29,12 +29,15 @@ export function crearRegistro(raiz, ahora = () => Date.now()) {
     for (const e of leer()) {
       if (e.rechazado || (tipo && e.tipo !== tipo)) continue;
       const k = `${e.modelo}|${e.tipo}`;
-      const g = (grupos[k] ??= { modelo: e.modelo, tipo: e.tipo, trabajos: 0, aciertos: 0, rondas: 0, bytes_claude: 0, bytes_generados: 0 });
+      const g = (grupos[k] ??= { modelo: e.modelo, tipo: e.tipo, trabajos: 0, aciertos: 0, rondas: 0, bytes_claude: 0, bytes_generados: 0, tokens_claude_aprox: 0, tokens_locales_entrada: 0, tokens_locales_salida: 0 });
       g.trabajos += 1;
       g.aciertos += e.ok ? 1 : 0;
       g.rondas += e.rondas ?? 0;
       g.bytes_claude += e.bytes_trabajo ?? 0;
       g.bytes_generados += e.bytes_generados ?? 0;
+      g.tokens_claude_aprox += e.tokens_claude_aprox ?? 0;
+      g.tokens_locales_entrada += e.tokens_locales?.entrada ?? 0;
+      g.tokens_locales_salida += e.tokens_locales?.salida ?? 0;
     }
     return Object.values(grupos).map((g) => ({
       ...g,

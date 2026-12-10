@@ -89,8 +89,8 @@ Reiniciar la app después de agregarlo.
 | `listar_entregas` | Tareas recientes, también las de sesiones anteriores. |
 | `publicar_entregas` | `git push` de la rama actual. Nunca sube `main` ni `master`. |
 | `recomendar_modelo` | Para un tipo de tarea: si conviene delegarlo, modelos aptos y no aptos, y lo que dice el registro de mediciones. |
-| `ejecutar_trabajos` | Lote de trabajos con ciclo verificado: prompt estructurado, modelo, verificador y correcciones automáticas. Devuelve el id del lote. |
-| `estado_lote` | Resultado por trabajo: ok, rondas, archivo que pasó o primeras líneas de los fallos. |
+| `ejecutar_trabajos` | Lote de trabajos con ciclo verificado: prompt estructurado, modelo, verificador y correcciones automáticas. Con `esperar_s` devuelve el resultado final en la misma llamada; si no, el id del lote. |
+| `estado_lote` | Resultado por trabajo: ok, rondas, archivo que pasó, primeras líneas de los fallos y tokens. Acepta `esperar_s`. |
 
 ## Ciclo verificado (recomendado)
 
@@ -117,7 +117,20 @@ Ejemplo de trabajo:
 
 El verificador termina con código 0 si la entrega pasa. Se ejecuta **sin shell** y solo con `node`, `python3`, `python`, `pytest` o `npm` (o una ruta dentro del repo, como `.venv/bin/python`).
 
-Por consola: `ORQ_CARPETA=<repo> node src/ciclo.js trabajos.json`.
+Por consola: `ORQ_CARPETA=<repo> node src/lote.js trabajos.json`.
+
+### Para gastar menos tokens de Claude
+
+- **`esperar_s`** (máx. 900): la llamada a `ejecutar_trabajos` no vuelve hasta que termina el lote. Una llamada en vez de consultar `estado_lote` una y otra vez; cada consulta reenvía toda la conversación de Claude. Si vuelve con `estado: "ejecutando"`, llama a `estado_lote` con `esperar_s`.
+- **`plantilla`** + **`valores`**: una plantilla del repo (p. ej. `plantillas/base.html`) con `{{contenido}}` y otras marcas como `{{titulo}}`. El modelo escribe solo el fragmento; el orquestador pone los valores, arma el archivo final (`x_rN.html`, junto a `x_rN.fragmento.html`) y lo verifica ya armado.
+- **`comprobar`**: verificador incorporado, sin escribir scripts. Claves: `contiene`, `no_contiene`, `ids` (1 vez cada uno; en `html` también se comprueban los `ids` del trabajo), `cuenta` (`{ "texto": veces }`), `enlaces` (debe ser un `<a href>` real y **no** aparecer como texto visible), `regex`, `sin_urls_externas`. Puede ir junto a `verificador`: primero corre `comprobar`.
+- **Tokens**: cada resultado trae `tokens_locales` (medidos por Ollama, no los paga Claude) y `tokens_claude_aprox` (bytes del trabajo / 3,2). Quedan en `registro.jsonl` y en `recomendar_modelo`.
+
+Lecciones de la primera prueba real (una página de preguntas frecuentes):
+
+- Escribe la `referencia` como el **texto final** (con el HTML de los enlaces). Notas como "(enlace mailto)" el modelo las copia tal cual.
+- `comprobar` ve texto, no comportamiento: para "ignora tildes" exige el código que lo hace (`regex` que busque `u0300-` o `u036f`), no solo `normalize('NFD')`.
+- Delegar conviene cuando el resultado es varias veces más grande que la instrucción, o en lotes de varias páginas con la misma plantilla. Una página suelta suele salir más barato escribirla directamente.
 
 ## Cuándo delegar (perfiles actuales)
 

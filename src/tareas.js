@@ -44,6 +44,7 @@ export function crearGestor({ seguridad, ollama, git, modelosPermitidos, tiempoM
       commit: t.commit ?? null,
       advertencias: t.advertencias,
       error: t.error ?? null,
+      tokens: t.tokens ?? null,
     };
   }
 
@@ -142,6 +143,7 @@ export function crearGestor({ seguridad, ollama, git, modelosPermitidos, tiempoM
       const base = `entregas/${t.id}/${limpiarNombre(t.modelo)}`;
       t.archivo = seguridad.escribirEntrega(`${base}/${t.salida}`, texto);
       t.bytes = Buffer.byteLength(texto);
+      t.tokens = r.tokens ?? null;
       t.lineas = contarLineas(texto);
       t.segundos = Math.round((ahora() - inicio) / 100) / 10;
 
@@ -156,6 +158,7 @@ export function crearGestor({ seguridad, ollama, git, modelosPermitidos, tiempoM
         lineas: t.lineas,
         segundos: t.segundos,
         advertencias: t.advertencias,
+        tokens: t.tokens,
         creada: new Date(t.creada).toISOString(),
       };
       seguridad.escribirEntrega(`entregas/${t.id}/tarea.json`, `${JSON.stringify(meta, null, 2)}\n`);
@@ -192,7 +195,7 @@ export function crearGestor({ seguridad, ollama, git, modelosPermitidos, tiempoM
     if (!PATRON_ID.test(id)) return null;
     try {
       const m = JSON.parse(seguridad.leerTexto(`entregas/${id}/tarea.json`).contenido);
-      return { id: m.id, estado: 'listo', modelo: m.modelo, archivo: m.archivo, bytes: m.bytes, lineas: m.lineas, segundos: m.segundos, commit: null, advertencias: m.advertencias ?? [], error: null };
+      return { id: m.id, estado: 'listo', modelo: m.modelo, archivo: m.archivo, bytes: m.bytes, lineas: m.lineas, segundos: m.segundos, commit: null, advertencias: m.advertencias ?? [], error: null, tokens: m.tokens ?? null };
     } catch {
       return null;
     }
