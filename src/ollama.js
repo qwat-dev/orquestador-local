@@ -20,6 +20,7 @@ export function crearOllama({ url = 'http://127.0.0.1:11434', fetchFn = fetch, k
         headers: cuerpo ? { 'content-type': 'application/json' } : undefined,
         body: cuerpo ? JSON.stringify(cuerpo) : undefined,
         signal: ctl.signal,
+        redirect: 'error', // una respuesta de Ollama nunca debe llevarnos a otro servidor
       });
       const texto = await resp.text();
       let datos;
@@ -73,7 +74,12 @@ export function crearOllama({ url = 'http://127.0.0.1:11434', fetchFn = fetch, k
       r = await pedir('/api/generate', { metodo: 'POST', cuerpo, ms, senal });
     }
     if (!r.ok) throw new Error(`Ollama respondió ${r.estado}: ${r.datos.error ?? 'sin detalle'}`);
-    return { texto: String(r.datos.response ?? ''), razonoAunqueSeApago: !razonar && Boolean(r.datos.thinking) };
+    return {
+      texto: String(r.datos.response ?? ''),
+      razonoAunqueSeApago: !razonar && Boolean(r.datos.thinking),
+      // Tokens que informa Ollama: los del prompt y los generados (los paga el equipo local, no Claude).
+      tokens: { entrada: Number(r.datos.prompt_eval_count ?? 0), salida: Number(r.datos.eval_count ?? 0) },
+    };
   }
 
   return { modelosInstalados, modelosCargados, descargarOtros, generar };

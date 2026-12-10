@@ -3,12 +3,17 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+// Rutas que nunca se leen ni se escriben. Sin distinguir mayúsculas: en macOS y Windows ".ENV" es el mismo archivo que ".env".
 const PROHIBIDOS = [
-  /(^|\/)\.git(\/|$)/,
-  /(^|\/)node_modules(\/|$)/,
-  /(^|\/)\.env/,
-  /(^|\/)\.dev\.vars/,
-  /(^|\/)\.ssh(\/|$)/,
+  /(^|\/)\.git(\/|$)/i,
+  /(^|\/)node_modules(\/|$)/i,
+  /(^|\/)\.env/i,
+  /(^|\/)\.dev\.vars/i,
+  /(^|\/)\.(ssh|aws|gnupg|kube)(\/|$)/i,
+  /(^|\/)\.(npmrc|netrc|pgpass|htpasswd|git-credentials)$/i,
+  /(^|\/)id_(rsa|dsa|ecdsa|ed25519)$/i,
+  /\.(pem|key|p12|pfx|jks|keystore)$/i,
+  /(^|\/)credentials(\.[a-z0-9]+)?$/i,
 ];
 
 export const MAX_BYTES_ARCHIVO = 100 * 1024;

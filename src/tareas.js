@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 const MAX_INSTRUCCION = 20000;
 const MAX_ENTRADAS = 10;
 const MAX_TOTAL_ENTRADAS = 300 * 1024;
+const MAX_BYTES_SALIDA = 1024 * 1024;
 const PATRON_ID = /^\d{8}-\d{6}-[a-f0-9]{4}$/;
 
 const limpiarNombre = (s) => s.replace(/[^a-zA-Z0-9._-]/g, '_');
@@ -43,6 +44,7 @@ export function crearGestor({ seguridad, ollama, git, modelosPermitidos, tiempoM
       commit: t.commit ?? null,
       advertencias: t.advertencias,
       error: t.error ?? null,
+      tokens: t.tokens ?? null,
     };
   }
 
@@ -128,6 +130,7 @@ export function crearGestor({ seguridad, ollama, git, modelosPermitidos, tiempoM
       });
       const texto = t.solo_codigo ? extraerCodigo(r.texto) : r.texto;
       if (texto.trim() === '') throw new Error('El modelo devolvió una respuesta vacía.');
+      if (Buffer.byteLength(texto) > MAX_BYTES_SALIDA) throw new Error(`La respuesta del modelo supera ${MAX_BYTES_SALIDA / 1024} KB; no se guarda.`);
       if (t.formato === 'json') {
         try {
           JSON.parse(texto);
@@ -140,6 +143,7 @@ export function crearGestor({ seguridad, ollama, git, modelosPermitidos, tiempoM
       const base = `entregas/${t.id}/${limpiarNombre(t.modelo)}`;
       t.archivo = seguridad.escribirEntrega(`${base}/${t.salida}`, texto);
       t.bytes = Buffer.byteLength(texto);
+      t.tokens = r.tokens ?? null;
       t.lineas = contarLineas(texto);
       t.segundos = Math.round((ahora() - inicio) / 100) / 10;
 
@@ -154,6 +158,7 @@ export function crearGestor({ seguridad, ollama, git, modelosPermitidos, tiempoM
         lineas: t.lineas,
         segundos: t.segundos,
         advertencias: t.advertencias,
+        tokens: t.tokens,
         creada: new Date(t.creada).toISOString(),
       };
       seguridad.escribirEntrega(`entregas/${t.id}/tarea.json`, `${JSON.stringify(meta, null, 2)}\n`);
@@ -190,7 +195,7 @@ export function crearGestor({ seguridad, ollama, git, modelosPermitidos, tiempoM
     if (!PATRON_ID.test(id)) return null;
     try {
       const m = JSON.parse(seguridad.leerTexto(`entregas/${id}/tarea.json`).contenido);
-      return { id: m.id, estado: 'listo', modelo: m.modelo, archivo: m.archivo, bytes: m.bytes, lineas: m.lineas, segundos: m.segundos, commit: null, advertencias: m.advertencias ?? [], error: null };
+      return { id: m.id, estado: 'listo', modelo: m.modelo, archivo: m.archivo, bytes: m.bytes, lineas: m.lineas, segundos: m.segundos, commit: null, advertencias: m.advertencias ?? [], error: null, tokens: m.tokens ?? null };
     } catch {
       return null;
     }

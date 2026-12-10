@@ -1,0 +1,9 @@
+# Archivos críticos: toda propuesta que los toque pide revisión del dueño.
+/.github/            @dmonsalva89
+/src/seguridad.js    @dmonsalva89
+/src/ollama.js       @dmonsalva89
+/src/tareas.js       @dmonsalva89
+/package.json        @dmonsalva89
+/package-lock.json   @dmonsalva89
+/SECURITY.md         @dmonsalva89
+/LICENSE             @dmonsalva89
