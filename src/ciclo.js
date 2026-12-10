@@ -1,90 +1,128 @@
 #!/usr/bin/env node
-// Ciclo verificado: lanza una tarea, ejecuta un verificador y, si falla, reintenta con los fallos exactos.
-// Uso: ORQ_CARPETA=<repo> node src/ciclo.js trabajos.json   (una lista de trabajos, se ejecutan de a uno)
-// Cada trabajo: { modelo, rol, tarea, ids?, referencia?, reglas?, salida, verificador, max_rondas?, tipo? }
-// "verificador" es un comando; {archivo} se reemplaza por la ruta absoluta de la entrega. Exit 0 = pasa.
+// Ciclo verificado: por cada trabajo, lanza el modelo, ejecuta el verificador y, si falla,
+// reintenta con los fallos exactos. Todo sin pasar por Claude: él recibe solo el resultado final.
+// Uso por consola: ORQ_CARPETA=<repo> node src/ciclo.js trabajos.json
 import fs from 'node:fs';
 import path from 'node:path';
-import { execSync } from 'node:child_process';
-import { crearSeguridad } from './seguridad.js';
-import { crearOllama } from './ollama.js';
-import { crearGit } from './git.js';
-import { crearGestor } from './tareas.js';
-import { leerConfig } from './servidor.js';
+import crypto from 'node:crypto';
+import { execFile } from 'node:child_process';
+import { evaluar } from './perfiles.js';
+import { construirPrompt, construirCorreccion } from './plantilla.js';
+import { filtrarFallos } from './retro.js';
 
-const REGLAS_COMUNES = {
-  html: [
-    'Un unico archivo HTML completo (<!DOCTYPE html>, <html lang="es">, <meta charset="utf-8">, <title>) con <style> y <script> dentro si hace falta. Sin http/https.',
-    'Usa EXACTAMENTE los ids indicados y ninguno mas. Diseno simple, fondo claro, sans-serif, contenedor centrado de max 640px, colores verdes.',
-    'Con boton: getElementById y boton.addEventListener(\'click\', ...). Sin onclick en el HTML.',
-    'Cada salida de la pagina contiene SOLO el valor pedido, sin etiquetas ni prefijos como "Resultado:" y sin texto extra. Asigna con textContent.',
-    'Si comparas con umbrales, usa el valor sin redondear (el redondeo es solo para mostrar). Los floats de JS pueden dar 0.19999999999999998: redondea a 9 decimales antes de comparar.',
-  ],
-  texto: ['Responde solo con el entregable pedido, sin introduccion ni cierre.'],
-  codigo: ['Usa SOLO nombres y firmas indicados. No inventes funciones.'],
-};
-const BLOQUE = { html: 'html', texto: 'markdown', codigo: '' };
+// El verificador se ejecuta sin shell y solo con estos programas.
+export const PROGRAMAS_VERIFICADOR = ['node', 'python3', 'python', 'pytest', 'npm'];
+const MAX_RONDAS = 5;
 
-export function construirPrompt(j) {
-  const tipo = j.tipo ?? 'html';
-  const reglas = [...(REGLAS_COMUNES[tipo] ?? []), ...(j.reglas ?? [])].map((r, i) => `  ${i + 1}. ${r}`).join('\n');
-  const lineas = [`ROL: ${j.rol}`, `TAREA: ${j.tarea}`];
-  if (j.ids?.length) lineas.push(`IDS EXACTOS: ${j.ids.join(', ')}`);
-  if (j.referencia?.length) lineas.push(`DATOS DE REFERENCIA (verdad, calculados con codigo; no recalcules):\n${j.referencia.map((r) => `  ${r}`).join('\n')}`);
-  lineas.push(`REGLAS:\n${reglas}`);
-  lineas.push(`FORMATO DE SALIDA: un unico bloque de codigo ${BLOQUE[tipo]} con el archivo completo. Nada antes ni despues.`);
-  lineas.push('AUTOCHEQUEO: ids exactos presentes; cada resultado igual a DATOS DE REFERENCIA; sin prefijos.');
-  return lineas.join('\n');
+export function validarVerificador(v, raiz) {
+  if (!v || typeof v.programa !== 'string' || !Array.isArray(v.args ?? [])) throw new Error('verificador debe ser { programa, args }.');
+  const base = path.basename(v.programa);
+  if (!PROGRAMAS_VERIFICADOR.includes(base)) throw new Error(`Programa de verificador no permitido: ${base}. Permitidos: ${PROGRAMAS_VERIFICADOR.join(', ')}.`);
+  if (v.programa.includes('/')) {
+    const real = path.resolve(raiz, v.programa);
+    if (!real.startsWith(raiz + path.sep)) throw new Error('Un verificador con ruta debe estar dentro del repositorio (por ejemplo .venv/bin/python).');
+  }
 }
 
-export function construirCorreccion(base, anterior, fallos) {
-  return `${base}\n\nTU ENTREGA ANTERIOR:\n${anterior}\nFALLOS EXACTOS DETECTADOS POR EL VERIFICADOR:\n${fallos}\nCorrige SOLO esos fallos y devuelve el archivo completo en un bloque de codigo.`;
+function correr(v, archivo, raiz, ms = 120000) {
+  const args = (v.args ?? []).map((a) => String(a).replaceAll('{archivo}', archivo));
+  return new Promise((resolve) => {
+    execFile(v.programa, args, { cwd: raiz, timeout: ms, maxBuffer: 4 * 1024 * 1024 }, (err, stdout, stderr) => {
+      resolve({ ok: !err, salida: `${stdout ?? ''}${stderr ?? ''}${err && !stdout && !stderr ? err.message : ''}` });
+    });
+  });
 }
 
-export async function ejecutarTrabajo(gestor, raiz, j) {
-  const base = construirPrompt(j);
-  const max = j.max_rondas ?? 3;
-  let prompt = base;
-  let ultimo = null;
-  let fallos = '';
-  const t0 = Date.now();
-  for (let ronda = 1; ronda <= max; ronda++) {
-    const nombre = `${path.basename(j.salida, path.extname(j.salida))}_r${ronda}${path.extname(j.salida)}`;
-    const { id } = await gestor.iniciar({ modelo: j.modelo, instruccion: prompt, archivo_salida: nombre, solo_codigo: true, razonar: false });
-    let e;
-    do {
-      await new Promise((r) => setTimeout(r, 1500));
-      e = gestor.estado(id);
-    } while (e.estado === 'en_cola' || e.estado === 'ejecutando');
-    if (e.estado !== 'listo') return { modelo: j.modelo, salida: j.salida, ok: false, rondas: ronda, error: e.error };
-    ultimo = path.join(raiz, e.archivo);
-    try {
-      execSync(j.verificador.replaceAll('{archivo}', ultimo), { cwd: raiz, stdio: 'pipe', timeout: 30000 });
-      if (j.destino) {
-        fs.mkdirSync(path.dirname(path.join(raiz, j.destino)), { recursive: true });
-        fs.copyFileSync(ultimo, path.join(raiz, j.destino));
-      }
-      return { modelo: j.modelo, salida: j.salida, ok: true, rondas: ronda, segundos: Math.round((Date.now() - t0) / 1000) };
-    } catch (err) {
-      fallos = `${err.stdout ?? ''}${err.stderr ?? ''}`.trim().slice(0, 1500) || err.message;
-      prompt = construirCorreccion(base, fs.readFileSync(ultimo, 'utf8'), fallos);
+export function crearCiclo({ gestor, seguridad, registro, pausaMs = 1000 }) {
+  const lotes = new Map();
+
+  async function esperarTarea(id) {
+    for (;;) {
+      const e = gestor.estado(id);
+      if (e.estado !== 'en_cola' && e.estado !== 'ejecutando') return e;
+      await new Promise((r) => setTimeout(r, pausaMs));
     }
   }
-  return { modelo: j.modelo, salida: j.salida, ok: false, rondas: max, ultimos_fallos: fallos.split('\n').slice(0, 3) };
+
+  async function ejecutarTrabajo(t) {
+    const inicio = Date.now();
+    const bytes_trabajo = Buffer.byteLength(JSON.stringify(t));
+    const fin = (r) => {
+      const res = { modelo: t.modelo, tipo: t.tipo, salida: t.salida, ...r };
+      try {
+        registro?.anotar({ ...res, bytes_trabajo, segundos: Math.round((Date.now() - inicio) / 1000) });
+      } catch {
+        /* el registro no debe tumbar el trabajo */
+      }
+      return res;
+    };
+
+    const ev = evaluar(t.modelo, t.tipo, { forzar: t.forzar });
+    if (!ev.permitido) return fin({ ok: false, rechazado: true, motivo: ev.motivo, recomendados: ev.recomendados });
+    try {
+      if (!t.tarea || !t.salida) throw new Error('Faltan "tarea" o "salida".');
+      validarVerificador(t.verificador, seguridad.raiz);
+    } catch (e) {
+      return fin({ ok: false, rechazado: true, motivo: e.message });
+    }
+
+    const base = construirPrompt(t, (ruta) => seguridad.leerTexto(ruta).contenido);
+    const max = Math.min(t.max_rondas ?? 3, MAX_RONDAS);
+    const ext = path.extname(t.salida);
+    const raizNombre = t.salida.slice(0, t.salida.length - ext.length);
+    let prompt = base;
+    let fallos = '';
+    let bytes_generados = 0;
+    for (let ronda = 1; ronda <= max; ronda++) {
+      let e;
+      try {
+        const { id } = await gestor.iniciar({ modelo: t.modelo, instruccion: prompt, archivo_salida: `${raizNombre}_r${ronda}${ext}`, solo_codigo: true });
+        e = await esperarTarea(id);
+      } catch (err) {
+        return fin({ ok: false, rondas: ronda, error: err.message, bytes_generados });
+      }
+      if (e.estado !== 'listo') return fin({ ok: false, rondas: ronda, error: e.error, bytes_generados });
+      bytes_generados += e.bytes ?? 0;
+      const absoluto = path.join(seguridad.raiz, e.archivo);
+      const v = await correr(t.verificador, absoluto, seguridad.raiz);
+      if (v.ok) return fin({ ok: true, rondas: ronda, archivo: e.archivo, bytes_generados });
+      fallos = filtrarFallos(v.salida);
+      prompt = construirCorreccion(base, fs.readFileSync(absoluto, 'utf8'), fallos);
+    }
+    return fin({ ok: false, rondas: max, fallos: fallos.split('\n').slice(0, 5), bytes_generados });
+  }
+
+  // Los trabajos de un lote se ejecutan de a uno (y el gestor ya serializa los modelos).
+  function iniciarLote(trabajos) {
+    if (!Array.isArray(trabajos) || trabajos.length === 0) throw new Error('trabajos debe ser una lista no vacía.');
+    const id = `lote-${crypto.randomBytes(3).toString('hex')}`;
+    const lote = { id, estado: 'ejecutando', total: trabajos.length, resultados: [] };
+    lotes.set(id, lote);
+    (async () => {
+      for (const t of trabajos) lote.resultados.push(await ejecutarTrabajo(t));
+      lote.estado = 'listo';
+    })().catch((e) => {
+      lote.estado = 'error';
+      lote.error = e.message;
+    });
+    return { id, estado: lote.estado, total: lote.total };
+  }
+
+  function estadoLote(id) {
+    const l = lotes.get(id);
+    if (!l) throw new Error(`No existe el lote "${id}" en esta sesión.`);
+    const ok = l.resultados.filter((r) => r.ok).length;
+    return { ...l, hechos: l.resultados.length, aciertos: ok };
+  }
+
+  return { ejecutarTrabajo, iniciarLote, estadoLote };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const config = leerConfig();
-  const seguridad = crearSeguridad(config.carpeta);
-  const gestor = crearGestor({
-    seguridad,
-    ollama: crearOllama({ url: config.ollamaUrl, keepAlive: config.keepAlive }),
-    git: crearGit({ raiz: seguridad.raiz, activo: config.git, permitirPrincipal: config.permitirPrincipal }),
-    modelosPermitidos: config.modelos,
-    tiempoMaxMs: config.tiempoMaxMs,
-  });
+  const { crearServidor, leerConfig } = await import('./servidor.js');
+  const { ciclo } = crearServidor(leerConfig());
   const trabajos = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
   const res = [];
-  for (const j of trabajos) res.push(await ejecutarTrabajo(gestor, seguridad.raiz, j)); // de a uno
+  for (const t of trabajos) res.push(await ciclo.ejecutarTrabajo(t));
   console.log(JSON.stringify(res));
 }
