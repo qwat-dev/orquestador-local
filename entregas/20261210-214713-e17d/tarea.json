@@ -1,0 +1,15 @@
+{
+  "id": "20261210-214713-e17d",
+  "modelo": "nemotron-3-nano:4b-mlx",
+  "instruccion": "Cumple exactamente las instrucciones del archivo de entrada banco/sitio-nemotron.md.",
+  "archivos_entrada": [
+    "banco/sitio-nemotron.md"
+  ],
+  "archivo": "entregas/20261210-214713-e17d/nemotron-3-nano_4b-mlx/guia.html",
+  "formato": "texto",
+  "bytes": 1521,
+  "lineas": 55,
+  "segundos": 12.7,
+  "advertencias": [],
+  "creada": "2026-12-10T21:47:13.049Z"
+}

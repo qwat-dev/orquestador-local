@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tareas del Huerto</title>
+    <style>
+        body {
+            background-color: #f4f4f4;
+            font-family: 'sans-serif';
+            max-width: 640px;
+            margin: 0 auto;
+            color: #333;
+        }
+        h1 {
+            font-size: 24px;
+            color: #0073e6;
+            padding-top: 20px;
+            margin-bottom: 10px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 18px;
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #0073e6;
+            color: #fff;
+        }
+        .estado {
+            color: #0073e6;
+        }
+    </style>
+</head>
+<body>
+    <h1 id="titulo">Tareas del Huerto</h1>
+    <table id="tabla">
+        <thead>
+            <tr>
+                <th>Tarea</th>
+                <th>Parcela</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Regar</td>
+                <td>A</td>
+                <td class="estado">Hecho</td>
+            </tr>
+            <tr>
+                <td>Podar</td>
+                <td>B</td>
+                <td class="estado">Pendiente</td>
+            </tr>
+            <tr>
+                <td>Abonar</td>
+                <td>C</td>
+                <td class="estado">Pendiente</td>
+            </tr>
+            <tr>
+                <td>Revisar plagas</td>
+                <td>D</td>
+                <td class="estado">En curso</td>
+            </tr>
+            <tr>
+                <td>Cosechar</td>
+                <td>A</td>
+                <td class="estado">Pendiente</td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "id": "20261210-214754-749c",
+  "modelo": "qwen2.5-coder:7b",
+  "instruccion": "Corrige entregas/20261210-214535-e464/qwen2.5-coder_7b/ndvi.html segun banco/sitio-qwen.md. Fallos exactos: (1) falta el elemento con id=\"clase\" (un <p>). (2) #resultado debe contener SOLO el numero, p.ej. \"0.600\", sin prefijo \"NDVI: \" ni texto extra. (3) #clase debe contener SOLO la clase ('agua','suelo','vegetacion_baja' o 'vegetacion_densa'), asignada con textContent. Cambia solo eso. Devuelve el archivo completo en un bloque html.",
+  "archivos_entrada": [
+    "banco/sitio-qwen.md",
+    "entregas/20261210-214535-e464/qwen2.5-coder_7b/ndvi.html"
+  ],
+  "archivo": "entregas/20261210-214754-749c/qwen2.5-coder_7b/ndvi_v2.html",
+  "formato": "texto",
+  "bytes": 3168,
+  "lineas": 109,
+  "segundos": 44.6,
+  "advertencias": [],
+  "creada": "2026-12-10T21:47:54.281Z"
+}

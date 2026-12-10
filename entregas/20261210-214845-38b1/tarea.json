@@ -1,0 +1,16 @@
+{
+  "id": "20261210-214845-38b1",
+  "modelo": "medgemma2:e4b",
+  "instruccion": "Corrige entregas/20261210-214621-c693/medgemma2_e4b/area.html segun banco/sitio-medgemma.md. Fallos exactos: (1) #resultado debe contener SOLO el numero, p.ej. \"25.0000\", sin prefijo \"Area: \" ni texto extra. (2) Si pixeles<0 o resolucion<=0, #resultado debe quedar VACIO (cadena vacia) y #error debe tener 'pixeles >= 0 y resolucion_m > 0'; no escribas '--'. Asigna con textContent. Cambia solo eso. Devuelve el archivo completo en un bloque html.",
+  "archivos_entrada": [
+    "banco/sitio-medgemma.md",
+    "entregas/20261210-214621-c693/medgemma2_e4b/area.html"
+  ],
+  "archivo": "entregas/20261210-214845-38b1/medgemma2_e4b/area_v2.html",
+  "formato": "texto",
+  "bytes": 4336,
+  "lineas": 138,
+  "segundos": 55,
+  "advertencias": [],
+  "creada": "2026-12-10T21:48:45.496Z"
+}

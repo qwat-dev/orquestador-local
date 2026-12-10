@@ -1,0 +1,15 @@
+{
+  "id": "20261210-214215-8f90",
+  "modelo": "qwen2.5-coder:7b",
+  "instruccion": "ROL: especialista en pruebas pytest.\n\nTAREA: escribe test_indices.py para banco/indices.py.\n\nENTRADAS: banco/indices.py (codigo a probar).\n\nDATOS DE REFERENCIA (calculados con codigo, son la verdad; copialos tal cual, NO recalcules):\n  ndvi(1, 0.5) = 0.3333333333333333\n  ndvi(10, 20) = -0.3333333333333333\n  ndvi(0, 0) = 0.0\n  ndvi(0.8, 0.2) = 0.6000000000000001\n  clasificar_ndvi(-0.1) = \"agua\"; (0) = \"suelo\"; (0.199) = \"suelo\"; (0.2) = \"vegetacion_baja\"; (0.499) = \"vegetacion_baja\"; (0.5) = \"vegetacion_densa\"\n  area_ha(1, 10) = 0.01\n  area_ha(100, 10) = 1.0\n  area_ha(1, 1) = 0.0001\n  area_ha(2500, 10) = 25.0\n  area_ha(-1, 10), area_ha(1, 0), area_ha(1, -1) -> ValueError\n  media_recortada([1,2,3,4,5]) = 3.0\n  media_recortada(list(range(1,11)), 0.2) = 5.5\n  media_recortada([1,2,3,4,5,6,7,8,9,100], 0.1) = 5.5\n  media_recortada([3,1,4,2], 0.25) = 2.5\n  media_recortada([5], 0) = 5.0\n  media_recortada([]), media_recortada([1,2,3], 0.5), media_recortada([1,2,3], -0.1) -> ValueError\n\nREGLAS:\n  1. Primeras lineas: `import pytest` y `from indices import ndvi, clasificar_ndvi, area_ha, media_recortada`.\n  2. Cada valor esperado sale SOLO de DATOS DE REFERENCIA. No agregues otros casos.\n  3. Compara floats con pytest.approx(esperado).\n  4. Una funcion de prueba por funcion de indices.py (mas una para los ValueError de cada una).\n\nFORMATO DE SALIDA: un unico bloque de codigo Python con el archivo completo. Nada antes ni despues.\n\nAUTOCHEQUEO: `import pytest` presente; ningun valor esperado fuera de la lista; todos los floats con approx.",
+  "archivos_entrada": [
+    "banco/indices.py"
+  ],
+  "archivo": "entregas/20261210-214215-8f90/qwen2.5-coder_7b/test_indices_v3.py",
+  "formato": "texto",
+  "bytes": 1628,
+  "lineas": 41,
+  "segundos": 32,
+  "advertencias": [],
+  "creada": "2026-12-10T21:42:15.286Z"
+}

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Área en Hectáreas</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            background-color: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            max-width: 640px;
+            width: 100%;
+            color: #333;
+        }
+        h1 {
+            color: #228B22;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #228B22;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+            width: 100%;
+        }
+        button:hover {
+            background-color: #1E6C1E;
+        }
+        .result-area {
+            margin-top: 25px;
+            padding: 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            background-color: #e8f5e9;
+        }
+        #resultado {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #228B22;
+            /* Asegura que no haya texto extra */
+        }
+        #error {
+            color: #D32F2F;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Calculadora de Área (Hectáreas)</h1>
+
+        <div class="input-group">
+            <label for="pixeles">Píxeles (Unidad de área):</label>
+            <input type="number" id="pixeles" value="2500">
+        </div>
+
+        <div class="input-group">
+            <label for="resolucion">Resolución (m/pixel):</label>
+            <input type="number" id="resolucion" value="10">
+        </div>
+
+        <button id="calcular">Calcular Área</button>
+
+        <div class="result-area">
+            <p id="resultado"></p>
+            <p id="error"></p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Obtener los elementos por sus IDs
+            const pixelesInput = document.getElementById('pixeles');
+            const resolucionInput = document.getElementById('resolucion');
+            const calcularButton = document.getElementById('calcular');
+            const resultadoP = document.getElementById('resultado');
+            const errorP = document.getElementById('error');
+
+            // Función para calcular el área
+            function calcularArea() {
+                const pixeles = parseFloat(pixelesInput.value);
+                const resolucion = parseFloat(resolucionInput.value);
+
+                // Lógica de validación y cálculo
+                if (pixeles < 0 || resolucion <= 0) {
+                    // Error: pixeles >= 0 y resolucion_m > 0
+                    errorP.textContent = 'pixeles >= 0 y resolucion_m > 0';
+                    // #resultado debe quedar VACIO (cadena vacía)
+                    resultadoP.textContent = ''; 
+                } else {
+                    // Cálculo: (pixeles * resolucion * resolucion / 10000)
+                    const area = (pixeles * resolucion * resolucion / 10000).toFixed(4);
+                    
+                    // Asignar resultado: SOLO el número
+                    resultadoP.textContent = area;
+                    errorP.textContent = ''; // Error vacio
+                }
+            }
+
+            // Registrar el clic en el botón
+            calcularButton.addEventListener('click', calcularArea);
+        });
+    </script>
+
+</body>
+</html>

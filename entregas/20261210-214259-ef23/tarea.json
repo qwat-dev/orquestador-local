@@ -1,0 +1,15 @@
+{
+  "id": "20261210-214259-ef23",
+  "modelo": "nemotron-3-nano:4b-mlx",
+  "instruccion": "ROL: redactor tecnico en espanol.\n\nTAREA: escribe la seccion \"Uso\" de un README en Markdown para banco/indices.py.\n\nENTRADAS: banco/indices.py (nombres y firmas reales).\n\nDATOS DE REFERENCIA (calculados con codigo, son la verdad; copialos tal cual, NO recalcules):\n  ndvi(0.8, 0.2) = 0.6000000000000001\n  ndvi(0, 0) = 0.0\n  clasificar_ndvi(0.35) = \"vegetacion_baja\"\n  clasificar_ndvi(-0.1) = \"agua\"\n  area_ha(2500, 10) = 25.0\n  media_recortada([1,2,3,4,5,6,7,8,9,100], 0.1) = 5.5\n  area_ha(1, 0) -> ValueError(\"pixeles >= 0 y resolucion_m > 0\")\n\nREGLAS:\n  1. Usa SOLO estas funciones con estos nombres exactos: ndvi, clasificar_ndvi, area_ha, media_recortada. No existen otras.\n  2. Cada ejemplo usa SOLO un caso de DATOS DE REFERENCIA con su resultado exacto.\n  3. Una subseccion `###` por funcion: una frase de que hace y un bloque ```python con la llamada y el resultado como comentario.\n  4. Maximo 40 lineas. Sin introduccion ni cierre.\n\nFORMATO DE SALIDA: solo el Markdown de la seccion, empezando por `## Uso`.\n\nAUTOCHEQUEO: 4 subsecciones con los nombres exactos; todos los resultados coinciden con la lista; menos de 40 lineas.",
+  "archivos_entrada": [
+    "banco/indices.py"
+  ],
+  "archivo": "entregas/20261210-214259-ef23/nemotron-3-nano_4b-mlx/uso_v2.md",
+  "formato": "texto",
+  "bytes": 748,
+  "lineas": 28,
+  "segundos": 13.7,
+  "advertencias": [],
+  "creada": "2026-12-10T21:42:59.867Z"
+}

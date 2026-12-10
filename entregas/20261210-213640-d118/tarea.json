@@ -1,0 +1,15 @@
+{
+  "id": "20261210-213640-d118",
+  "modelo": "granite3.1-moe:3b",
+  "instruccion": "El CSV tiene columnas fecha,parcela,ndvi,humedad_pct. Resume en 5 viñetas en español que contiene: columnas, numero aproximado de filas, parcelas presentes y rangos de ndvi y humedad que observas. No inventes cifras exactas que no veas.",
+  "archivos_entrada": [
+    "banco/lecturas.csv"
+  ],
+  "archivo": "entregas/20261210-213640-d118/granite3.1-moe_3b/resumen.md",
+  "formato": "texto",
+  "bytes": 997,
+  "lineas": 8,
+  "segundos": 98.1,
+  "advertencias": [],
+  "creada": "2026-12-10T21:36:40.702Z"
+}

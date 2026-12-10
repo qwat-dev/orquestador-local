@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>Calculadora de NDVI</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            max-width: 640px;
+            text-align: center;
+        }
+        input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button {
+            padding: 10px 20px;
+            border: none;
+            background-color: #28a745;
+            color: #ffffff;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #218838;
+        }
+        p#resultado {
+            margin-top: 20px;
+            font-size: 18px;
+            color: #218838;
+        }
+        p#resultado.agua {
+            color: #007bff;
+        }
+        p#resultado.suelo {
+            color: #6c757d;
+        }
+        p#resultado.vegetacion_baja {
+            color: #28a745;
+        }
+        p#resultado.vegetacion_densa {
+            color: #218838;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Calculadora de NDVI</h1>
+        <input type="number" id="nir" placeholder="NIR (Reflectancia Naranja Infrarroja)">
+        <input type="number" id="rojo" placeholder="Rojo (Reflectancia Roja)">
+        <button id="calcular">Calcular NDVI</button>
+        <p id="resultado"></p>
+    </div>
+
+    <script>
+        const calcularButton = document.getElementById('calcular');
+        const resultado = document.getElementById('resultado');
+        const nirInput = document.getElementById('nir');
+        const rojoInput = document.getElementById('rojo');
+
+        calcularButton.addEventListener('click', () => {
+            const nir = parseFloat(nirInput.value);
+            const rojo = parseFloat(rojoInput.value);
+
+            if (isNaN(nir) || isNaN(rojo)) {
+                resultado.textContent = 'Por favor, ingrese valores numéricos válidos.';
+                return;
+            }
+
+            let ndvi;
+            if (nir + rojo === 0) {
+                ndvi = 0;
+            } else {
+                ndvi = (nir - rojo) / (nir + rojo);
+            }
+
+            resultado.textContent = `NDVI: ${ndvi.toFixed(3)}`;
+
+            if (ndvi < 0) {
+                resultado.classList.remove('agua', 'suelo', 'vegetacion_baja', 'vegetacion_densa');
+                resultado.classList.add('agua');
+            } else if (ndvi < 0.2) {
+                resultado.classList.remove('agua', 'suelo', 'vegetacion_baja', 'vegetacion_densa');
+                resultado.classList.add('suelo');
+            } else if (ndvi < 0.5) {
+                resultado.classList.remove('agua', 'suelo', 'vegetacion_baja', 'vegetacion_densa');
+                resultado.classList.add('vegetacion_baja');
+            } else {
+                resultado.classList.remove('agua', 'suelo', 'vegetacion_baja', 'vegetacion_densa');
+                resultado.classList.add('vegetacion_densa');
+            }
+        });
+    </script>
+</body>
+</html>

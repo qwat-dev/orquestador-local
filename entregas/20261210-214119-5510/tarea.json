@@ -1,0 +1,16 @@
+{
+  "id": "20261210-214119-5510",
+  "modelo": "qwen2.5-coder:7b",
+  "instruccion": "Corrige entregas/20261210-213640-000f/qwen2.5-coder_7b/test_indices.py respecto a banco/indices.py. Errores: (1) falta `import pytest`. (2) ndvi(1, 0.5) vale 0.5/1.5, no 1/1.5; usa pytest.approx para floats. (3) area_ha(1, 10) vale 0.01 y area_ha(100, 10) vale 1.0; recalcula con pixeles*res**2/10000 todos los valores esperados de area_ha. (4) media_recortada(list(range(1,11)), 0.2) vale 5.5, no 6.0; recalcula los esperados de media_recortada ordenando, quitando int(n*recorte) de cada extremo y promediando. Si un valor esperado no puedes calcularlo con certeza, elimina ese assert. Devuelve el archivo completo corregido en un solo bloque de codigo.",
+  "archivos_entrada": [
+    "banco/indices.py",
+    "entregas/20261210-213640-000f/qwen2.5-coder_7b/test_indices.py"
+  ],
+  "archivo": "entregas/20261210-214119-5510/qwen2.5-coder_7b/test_indices_v2.py",
+  "formato": "texto",
+  "bytes": 1830,
+  "lineas": 52,
+  "segundos": 40.2,
+  "advertencias": [],
+  "creada": "2026-12-10T21:41:19.355Z"
+}

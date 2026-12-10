@@ -1,0 +1,15 @@
+{
+  "id": "20261210-215025-2918",
+  "modelo": "qwen2.5-coder:7b",
+  "instruccion": "Corrige entregas/20261210-214754-749c/qwen2.5-coder_7b/ndvi_v2.html. Unico fallo: con nir=0.3 y rojo=0.2 el ndvi vale 0.2 y #clase debe ser 'vegetacion_baja', pero sale 'suelo'. Causa probable: se clasifica con el valor redondeado o con <=. Usa el ndvi SIN redondear (solo toFixed al mostrar) y la regla exacta: ndvi<0 'agua'; ndvi<0.2 'suelo'; ndvi<0.5 'vegetacion_baja'; si no 'vegetacion_densa'. Nota: (0.3-0.2)/(0.3+0.2) en JS da 0.19999999999999998; para clasificar usa Math.round(ndvi*1e9)/1e9. Cambia solo la clasificacion. Devuelve el archivo completo en un bloque html.",
+  "archivos_entrada": [
+    "entregas/20261210-214754-749c/qwen2.5-coder_7b/ndvi_v2.html"
+  ],
+  "archivo": "entregas/20261210-215025-2918/qwen2.5-coder_7b/ndvi_v3.html",
+  "formato": "texto",
+  "bytes": 3252,
+  "lineas": 111,
+  "segundos": 50.8,
+  "advertencias": [],
+  "creada": "2026-12-10T21:50:25.123Z"
+}

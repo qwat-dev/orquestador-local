@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Tareas del Huerto</title>
+    <style>
+        body { font-family: 'sans-serif'; background-color: #f0f0f0; }
+        h1 { color: #333; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: center; }
+        th { background-color: #4CAF50; color: white; }
+        .estado-pendiente { color: #ff9800; }
+        .estado-hecho { color: #2196f3; }
+        .estado-en-curso { color: #00b050; }
+    </style>
+</head>
+<body>
+    <h1>Tareas del Huerto</h1>
+    <table>
+        <thead>
+            <tr>
+                <th>Regar</th>
+                <th>A</th>
+                <th>Pendiente</th>
+                <th>Podar</th>
+                <th>Abonar</th>
+                <th>Cosechar</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Regar</td>
+                <td>A</td>
+                <td class="estado-pendiente">Pendiente</td>
+                <td>Pendiente</td>
+                <td>Pendiente</td>
+                <td>Pendiente</td>
+            </tr>
+            <tr>
+                <td>Podar</td>
+                <td>B</td>
+                <td class="estado-hecho">Hecho</td>
+                <td>En curso</td>
+                <td>Pendiente</td>
+                <td>Pendiente</td>
+            </tr>
+            <tr>
+                <td>Abonar</td>
+                <td>C</td>
+                <td class="estado-pendiente">Pendiente</td>
+                <td>Pendiente</td>
+                <td>Pendiente</td>
+                <td>Pendiente</td>
+            </tr>
+            <tr>
+                <td>Revisar plagas</td>
+                <td>D</td>
+                <td class="estado-en-curso">En curso</td>
+                <td>En curso</td>
+                <td>En curso</td>
+                <td>En curso</td>
+            </tr>
+            <tr>
+                <td>Cosechar</td>
+                <td>A</td>
+                <td class="estado-pendiente">Pendiente</td>
+                <td>Pendiente</td>
+                <td>Pendiente</td>
+                <td>Pendiente</td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>

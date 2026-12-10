@@ -1,0 +1,15 @@
+{
+  "id": "20261210-214621-c693",
+  "modelo": "medgemma2:e4b",
+  "instruccion": "Cumple exactamente las instrucciones del archivo de entrada banco/sitio-medgemma.md.",
+  "archivos_entrada": [
+    "banco/sitio-medgemma.md"
+  ],
+  "archivo": "entregas/20261210-214621-c693/medgemma2_e4b/area.html",
+  "formato": "texto",
+  "bytes": 4508,
+  "lineas": 142,
+  "segundos": 45.7,
+  "advertencias": [],
+  "creada": "2026-12-10T21:46:21.025Z"
+}

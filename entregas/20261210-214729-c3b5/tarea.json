@@ -1,0 +1,15 @@
+{
+  "id": "20261210-214729-c3b5",
+  "modelo": "granite3.1-moe:3b",
+  "instruccion": "Cumple exactamente las instrucciones del archivo de entrada banco/sitio-granite.md.",
+  "archivos_entrada": [
+    "banco/sitio-granite.md"
+  ],
+  "archivo": "entregas/20261210-214729-c3b5/granite3.1-moe_3b/tareas.html",
+  "formato": "texto",
+  "bytes": 2219,
+  "lineas": 74,
+  "segundos": 12.6,
+  "advertencias": [],
+  "creada": "2026-12-10T21:47:29.627Z"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "20261210-214535-e464",
+  "modelo": "qwen2.5-coder:7b",
+  "instruccion": "Cumple exactamente las instrucciones del archivo de entrada banco/sitio-qwen.md.",
+  "archivos_entrada": [
+    "banco/sitio-qwen.md"
+  ],
+  "archivo": "entregas/20261210-214535-e464/qwen2.5-coder_7b/ndvi.html",
+  "formato": "texto",
+  "bytes": 3516,
+  "lineas": 111,
+  "segundos": 41.3,
+  "advertencias": [],
+  "creada": "2026-12-10T21:45:35.446Z"
+}

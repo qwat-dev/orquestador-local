@@ -1,0 +1,15 @@
+{
+  "id": "20261210-214021-2145",
+  "modelo": "medgemma2:e4b",
+  "instruccion": "Porta banco/indices.py a TypeScript. Mismas cuatro funciones (ndvi, clasificarNdvi, areaHa, mediaRecortada), con tipos explicitos, exportadas con `export function`, mismos criterios y mismos errores (throw new Error con el mismo mensaje). Devuelve solo un bloque de codigo TypeScript.",
+  "archivos_entrada": [
+    "banco/indices.py"
+  ],
+  "archivo": "entregas/20261210-214021-2145/medgemma2_e4b/indices.ts",
+  "formato": "texto",
+  "bytes": 2943,
+  "lineas": 83,
+  "segundos": 35.8,
+  "advertencias": [],
+  "creada": "2026-12-10T21:40:21.974Z"
+}

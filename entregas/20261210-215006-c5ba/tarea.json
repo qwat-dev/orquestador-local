@@ -1,0 +1,15 @@
+{
+  "id": "20261210-215006-c5ba",
+  "modelo": "granite3.1-moe:3b",
+  "instruccion": "Rehaz tareas.html segun banco/sitio-granite.md (la entrega anterior entregas/20261210-214729-c3b5/granite3.1-moe_3b/tareas.html tiene estos fallos). Fallos exactos: (1) el <h1> debe tener id=\"titulo\" y texto 'Tareas del huerto'. (2) el <table> debe tener id=\"tabla\". (3) cada fila del <tbody> debe tener EXACTAMENTE 3 <td> (Tarea, Parcela, Estado); la entrega anterior tenia 6 columnas repetidas. Copia las 5 filas tal cual de la especificacion. Devuelve el archivo completo en un bloque html.",
+  "archivos_entrada": [
+    "banco/sitio-granite.md"
+  ],
+  "archivo": "entregas/20261210-215006-c5ba/granite3.1-moe_3b/tareas_v2.html",
+  "formato": "texto",
+  "bytes": 1988,
+  "lineas": 80,
+  "segundos": 9.5,
+  "advertencias": [],
+  "creada": "2026-12-10T21:50:06.995Z"
+}

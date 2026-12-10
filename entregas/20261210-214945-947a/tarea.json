@@ -1,0 +1,16 @@
+{
+  "id": "20261210-214945-947a",
+  "modelo": "nemotron-3-nano:4b-mlx",
+  "instruccion": "Corrige entregas/20261210-214713-e17d/nemotron-3-nano_4b-mlx/guia.html segun banco/sitio-nemotron.md. Fallo exacto: falta el atributo id=\"cabecera\" en el elemento <header>. Agrega solo eso y no cambies nada mas. Devuelve el archivo completo en un bloque html.",
+  "archivos_entrada": [
+    "banco/sitio-nemotron.md",
+    "entregas/20261210-214713-e17d/nemotron-3-nano_4b-mlx/guia.html"
+  ],
+  "archivo": "entregas/20261210-214945-947a/nemotron-3-nano_4b-mlx/guia_v2.html",
+  "formato": "texto",
+  "bytes": 1534,
+  "lineas": 54,
+  "segundos": 14.4,
+  "advertencias": [],
+  "creada": "2026-12-10T21:49:45.215Z"
+}

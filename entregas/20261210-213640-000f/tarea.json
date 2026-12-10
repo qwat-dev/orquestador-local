@@ -1,0 +1,15 @@
+{
+  "id": "20261210-213640-000f",
+  "modelo": "qwen2.5-coder:7b",
+  "instruccion": "Escribe pruebas pytest para todas las funciones de banco/indices.py (importa con `from indices import *`). Cubre casos normales, bordes de clasificar_ndvi (0, 0.2, 0.5, -0.1), denominador cero en ndvi y los ValueError. Devuelve solo un bloque de codigo Python.",
+  "archivos_entrada": [
+    "banco/indices.py"
+  ],
+  "archivo": "entregas/20261210-213640-000f/qwen2.5-coder_7b/test_indices.py",
+  "formato": "texto",
+  "bytes": 1727,
+  "lineas": 51,
+  "segundos": 35.1,
+  "advertencias": [],
+  "creada": "2026-12-10T21:36:40.673Z"
+}

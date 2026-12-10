@@ -1,0 +1,15 @@
+{
+  "id": "20261210-213640-881a",
+  "modelo": "nemotron-3-nano:4b-mlx",
+  "instruccion": "Redacta en español una seccion de README en Markdown titulada \"Uso\" que explique con un ejemplo breve de codigo cada funcion de banco/indices.py. Maximo 40 lineas. Sin introduccion ni cierre.",
+  "archivos_entrada": [
+    "banco/indices.py"
+  ],
+  "archivo": "entregas/20261210-213640-881a/nemotron-3-nano_4b-mlx/uso.md",
+  "formato": "texto",
+  "bytes": 171,
+  "lineas": 5,
+  "segundos": 5.6,
+  "advertencias": [],
+  "creada": "2026-12-10T21:36:40.740Z"
+}
