@@ -1,109 +1,109 @@
 # orquestador-local
 
-🇬🇧 [Read this in English](README.en.md)
+🇪🇸 [Leer en español](README.es.md)
 
-Servidor MCP que reparte tareas a modelos locales de Ollama, **de a una**, y deja cada entrega como archivo en la carpeta `entregas/` de un repositorio git. Quien orquesta (Claude) escribe las instrucciones, revisa los archivos entregados, pide correcciones y fusiona lo que sirve.
+An MCP server that hands tasks to local [Ollama](https://ollama.com) models, **one at a time**, and saves each result as a file in the `entregas/` ("deliveries") folder of a git repository. The orchestrator (Claude) writes the instructions, reviews the delivered files, asks for fixes and merges what is useful.
 
-## Para qué sirve
+## What it is for
 
-- Que los modelos locales trabajen en turnos y no compitan por la memoria (se descargan los demás modelos antes de cada tarea).
-- Que lo que generan quede en archivos y commits, y no pase por el contexto de Claude: la respuesta de cada herramienta es corta (id, ruta, tamaño, tiempo, commit).
-- Que nada existente se toque: solo se crean archivos nuevos dentro de `entregas/`.
+- Let local models work in turns instead of competing for memory (the other models are unloaded before each task).
+- Keep generated output in files and commits instead of in Claude's context: every tool answer is short (id, path, size, time, commit).
+- Never touch existing files: it only creates new files inside `entregas/`.
 
-## Cómo se usa (flujo)
+## How it works (flow)
 
-1. Crear el repositorio del proyecto nuevo y clonarlo. Para cada proyecto nuevo, un repositorio nuevo.
-2. En el clon, crear la rama de entregas: `git switch -c entregas`. El servidor se niega a trabajar en `main` o `master`.
-3. Registrar este servidor en la app de Claude con `ORQ_CARPETA` apuntando al clon (ver más abajo).
-4. Claude deja el encargo (especificación, contratos) en el repositorio y lanza una tarea por modelo con `iniciar_tarea`.
-5. Cada entrega queda en `entregas/<id>/<modelo>/<archivo>` con su commit. Claude la revisa, devuelve correcciones como tareas nuevas y fusiona al código real.
-6. `publicar_entregas` sube la rama de entregas a GitHub, y la fusión a `main` se hace por pull request.
+1. Create the repository of the new project and clone it. One new repository per new project.
+2. In the clone, create the deliveries branch: `git switch -c entregas`. The server refuses to work on `main` or `master`.
+3. Register this server in the Claude app with `ORQ_CARPETA` pointing to the clone (see below).
+4. Claude leaves the brief (specification, contracts) in the repository and starts one task per model with `iniciar_tarea`.
+5. Each delivery lands in `entregas/<id>/<model>/<file>` with its own commit. Claude reviews it, sends fixes back as new tasks and merges into the real code.
+6. `publicar_entregas` pushes the deliveries branch to GitHub; merging into `main` is done through a pull request.
 
-## Primer éxito en 2 minutos
+## First success in 2 minutes
 
-1. `git clone` este repositorio, luego `npm ci` y `npm test`.
-2. Crea un repositorio de trabajo vacío, clónalo y entra en una rama: `git switch -c entregas`.
-3. Registra el servidor en tu cliente MCP con `ORQ_CARPETA` apuntando a ese clon (ver [Registro](#registro-en-la-app-de-claude)).
-4. Con Ollama abierto y un modelo instalado, pídele a Claude: *«Lista los modelos y encarga a `qwen2.5-coder:7b` una función `sumar(a, b)` en `src/sumar.js`, solo código»*.
-5. Revisa `entregas/<id>/<modelo>/src/sumar.js` y su commit.
+1. `git clone` this repository, then `npm ci` and `npm test`.
+2. Create an empty working repository, clone it and switch to a branch: `git switch -c entregas`.
+3. Register the server in your MCP client with `ORQ_CARPETA` pointing to that clone (see [Register it](#register-it-in-the-claude-app)).
+4. With Ollama running and a model installed, ask Claude: *"List the models and assign `qwen2.5-coder:7b` a `sumar(a, b)` function in `src/sumar.js`, code only."*
+5. Review `entregas/<id>/<model>/src/sumar.js` and its commit.
 
-## Instalación
+## Installation
 
-Requiere Node 20 o superior, Ollama abierto y git.
+Requires Node 20 or later, Ollama running and git.
 
 ```
-git clone <url-del-repo> orquestador-local
+git clone <repo-url> orquestador-local
 cd orquestador-local
 npm ci
 npm test
 ```
 
-`npm ci` instala exactamente las versiones de `package-lock.json`. Para usar una versión revisada, descarga una [versión etiquetada](../../releases) en vez de `main`.
+`npm ci` installs exactly the versions in `package-lock.json`. To use a reviewed version, download a [tagged release](../../releases) instead of `main`.
 
-## Antes de usarlo
+## Before you use it
 
-- Revisa el código antes de ejecutarlo: es un programa que escribe archivos y hace `git commit` en tu máquina.
-- Apúntalo a un repositorio de trabajo aparte, sin datos sensibles ni credenciales.
-- Ollama debe quedar solo en tu máquina (`127.0.0.1`); la herramienta rechaza otras direcciones.
-- Revisa cada entrega antes de fusionarla: los modelos pequeños se equivocan.
-- Si encuentras una vulnerabilidad, repórtala en privado como indica [SECURITY.md](SECURITY.md).
+- Read the code before running it: it is a program that writes files and runs `git commit` on your machine.
+- Point it at a separate working repository, with no sensitive data or credentials.
+- Ollama must stay on your machine (`127.0.0.1`); the tool rejects any other address.
+- Review every delivery before merging it: small models make mistakes.
+- If you find a vulnerability, report it privately as explained in [SECURITY.md](SECURITY.md).
 
-## Registro en la app de Claude
+## Register it in the Claude app
 
-Agregar un servidor MCP local con este formato (ver `docs/ejemplo-config.json`):
+Add a local MCP server with this format (see `docs/ejemplo-config.json`):
 
 ```json
 {
   "mcpServers": {
     "orquestador-local": {
       "command": "node",
-      "args": ["/RUTA/A/orquestador-local/src/principal.js"],
-      "env": { "ORQ_CARPETA": "/RUTA/AL/REPOSITORIO/DE/TRABAJO" }
+      "args": ["/PATH/TO/orquestador-local/src/principal.js"],
+      "env": { "ORQ_CARPETA": "/PATH/TO/THE/WORKING/REPOSITORY" }
     }
   }
 }
 ```
 
-Reiniciar la app después de agregarlo.
+Restart the app after adding it.
 
-## Variables de entorno
+## Environment variables
 
-| Variable | Por defecto | Qué hace |
+| Variable | Default | What it does |
 |---|---|---|
-| `ORQ_CARPETA` | (obligatoria) | Repositorio de trabajo donde se leen entradas y se escriben entregas. |
-| `OLLAMA_URL` | `http://127.0.0.1:11434` | Solo se aceptan direcciones locales. |
-| `ORQ_MODELOS` | los 4 modelos del equipo | Lista separada por comas de modelos permitidos. |
-| `ORQ_KEEP_ALIVE` | `0` | Cuánto queda cargado un modelo tras la tarea (`0` lo descarga). |
-| `ORQ_TIEMPO_MAX_S` | `600` | Tiempo máximo por tarea, en segundos. |
-| `ORQ_GIT` | activo | `0` desactiva commits y la comprobación de rama. |
-| `ORQ_PERMITIR_PRINCIPAL` | no | `1` permite entregas en `main`/`master` (no recomendado). |
+| `ORQ_CARPETA` | (required) | Working repository where inputs are read and deliveries are written. |
+| `OLLAMA_URL` | `http://127.0.0.1:11434` | Only local addresses are accepted. |
+| `ORQ_MODELOS` | 4 default models | Comma-separated list of allowed models. |
+| `ORQ_KEEP_ALIVE` | `0` | How long a model stays loaded after a task (`0` unloads it). |
+| `ORQ_TIEMPO_MAX_S` | `600` | Maximum time per task, in seconds. |
+| `ORQ_GIT` | on | `0` turns off commits and the branch check. |
+| `ORQ_PERMITIR_PRINCIPAL` | no | `1` allows deliveries on `main`/`master` (not recommended). |
 
-## Herramientas
+## Tools
 
-| Herramienta | Qué hace |
+| Tool | What it does |
 |---|---|
-| `listar_modelos` | Modelos permitidos, instalados y cargados en memoria. |
-| `iniciar_tarea` | Encola una tarea (modelo, instrucción, archivos de entrada, archivo de salida, `formato`, `solo_codigo`, `razonar`). Devuelve el id. |
-| `estado_tarea` | Estado, ruta, tamaño, tiempo y commit. No devuelve el contenido. |
-| `cancelar_tarea` | Cancela una tarea en cola o en ejecución. |
-| `listar_entregas` | Tareas recientes, también las de sesiones anteriores. |
-| `publicar_entregas` | `git push` de la rama actual. Nunca sube `main` ni `master`. |
-| `recomendar_modelo` | Para un tipo de tarea: si conviene delegarlo, modelos aptos y no aptos, y lo que dice el registro de mediciones. |
-| `ejecutar_trabajos` | Lote de trabajos con ciclo verificado: prompt estructurado, modelo, verificador y correcciones automáticas. Con `esperar_s` devuelve el resultado final en la misma llamada; si no, el id del lote. |
-| `estado_lote` | Resultado por trabajo: ok, rondas, archivo que pasó, primeras líneas de los fallos y tokens. Acepta `esperar_s`. |
+| `listar_modelos` | Allowed, installed and currently loaded models. |
+| `iniciar_tarea` | Queues a task (model, instruction, input files, output file, `formato`, `solo_codigo`, `razonar`). Returns the id. |
+| `estado_tarea` | Status, path, size, time and commit. It does not return the content. |
+| `cancelar_tarea` | Cancels a queued or running task. |
+| `listar_entregas` | Recent tasks, including those from earlier sessions. |
+| `publicar_entregas` | `git push` of the current branch. Never pushes `main` or `master`. |
+| `recomendar_modelo` | For a task type: whether it is worth delegating, suitable and unsuitable models, and what the measurement log says. |
+| `ejecutar_trabajos` | Batch of jobs with a verified cycle: structured prompt, model, verifier and automatic fixes. With `esperar_s` it returns the final result in the same call; otherwise, the batch id. |
+| `estado_lote` | Result per job: ok, rounds, file that passed, first lines of the failures and tokens. Accepts `esperar_s`. |
 
-## Ciclo verificado (recomendado)
+## Verified cycle (recommended)
 
-Lo que aprendimos midiendo (ver `medicion/RESULTADOS.md` en el repo `prueba-orquestacion-local`):
+What we learned by measuring:
 
-1. **Orquestar paso a paso no ahorra tokens**: cada espera y cada corrección es un turno de Claude. `ejecutar_trabajos` hace todo el ciclo dentro del servidor y Claude solo lee el resultado final.
-2. **Los modelos copian bien y calculan mal**: cada trabajo lleva `referencia` con valores calculados por código.
-3. **La plantilla va en el servidor** (`src/plantilla.js`): Claude solo escribe lo que cambia (tarea, ids, referencia).
-4. **La corrección lleva solo el fallo concreto** (`src/retro.js`), no la cola de un traceback.
-5. **No todo se delega** (`src/perfiles.js`): `numerico` y `resumen-datos` se rechazan siempre; cada modelo tiene tipos aptos y no aptos.
-6. **Cada trabajo queda medido** en `entregas/registro.jsonl` (modelo, tipo, ok, rondas, bytes escritos por Claude y bytes generados). `recomendar_modelo` lo resume.
+1. **Step-by-step orchestration does not save tokens**: every wait and every fix is a Claude turn. `ejecutar_trabajos` runs the whole cycle inside the server and Claude only reads the final result.
+2. **Models copy well and calculate badly**: each job carries a `referencia` with values computed by code.
+3. **The prompt template lives in the server** (`src/plantilla.js`): Claude only writes what changes (task, ids, reference).
+4. **The fix carries only the specific failure** (`src/retro.js`), not the tail of a traceback.
+5. **Not everything is delegated** (`src/perfiles.js`): `numerico` and `resumen-datos` are always rejected; each model has suitable and unsuitable types.
+6. **Every job is measured** in `entregas/registro.jsonl` (model, type, ok, rounds, bytes written by Claude and bytes generated). `recomendar_modelo` summarizes it.
 
-Ejemplo de trabajo:
+Example job:
 
 ```json
 {
@@ -115,86 +115,87 @@ Ejemplo de trabajo:
 }
 ```
 
-El verificador termina con código 0 si la entrega pasa. Se ejecuta **sin shell** y solo con `node`, `python3`, `python`, `pytest` o `npm` (o una ruta dentro del repo, como `.venv/bin/python`).
+The verifier exits with code 0 if the delivery passes. It runs **without a shell** and only with `node`, `python3`, `python`, `pytest` or `npm` (or a path inside the repo, such as `.venv/bin/python`).
 
-Por consola: `ORQ_CARPETA=<repo> node src/lote.js trabajos.json`.
+From the command line: `ORQ_CARPETA=<repo> node src/lote.js trabajos.json`.
 
-### Para gastar menos tokens de Claude
+### Spending fewer Claude tokens
 
-- **`esperar_s`** (máx. 900): la llamada a `ejecutar_trabajos` no vuelve hasta que termina el lote. Una llamada en vez de consultar `estado_lote` una y otra vez; cada consulta reenvía toda la conversación de Claude. Si vuelve con `estado: "ejecutando"`, llama a `estado_lote` con `esperar_s`.
-- **`plantilla`** + **`valores`**: una plantilla del repo (p. ej. `plantillas/base.html`) con `{{contenido}}` y otras marcas como `{{titulo}}`. El modelo escribe solo el fragmento; el orquestador pone los valores, arma el archivo final (`x_rN.html`, junto a `x_rN.fragmento.html`) y lo verifica ya armado.
-- **`comprobar`**: verificador incorporado, sin escribir scripts. Claves: `contiene`, `no_contiene`, `ids` (1 vez cada uno; en `html` también se comprueban los `ids` del trabajo), `cuenta` (`{ "texto": veces }`), `enlaces` (debe ser un `<a href>` real y **no** aparecer como texto visible), `regex`, `sin_urls_externas`. Puede ir junto a `verificador`: primero corre `comprobar`.
-- **Tokens**: cada resultado trae `tokens_locales` (medidos por Ollama, no los paga Claude) y `tokens_claude_aprox` (bytes del trabajo / 3,2). Quedan en `registro.jsonl` y en `recomendar_modelo`.
+- **`esperar_s`** (max. 900): the `ejecutar_trabajos` call does not return until the batch ends. One call instead of polling `estado_lote` again and again; each poll resends Claude's whole conversation. If it returns with `estado: "ejecutando"`, call `estado_lote` with `esperar_s`.
+- **`plantilla`** + **`valores`**: a template in the repo (e.g. `plantillas/base.html`) with `{{contenido}}` and other markers such as `{{titulo}}`. The model writes only the fragment; the orchestrator fills in the values, assembles the final file (`x_rN.html`, next to `x_rN.fragmento.html`) and verifies it assembled.
+- **`comprobar`**: built-in verifier, no scripts needed. Keys: `contiene`, `no_contiene`, `ids` (once each; for `html` the job's `ids` are also checked), `cuenta` (`{ "text": times }`), `enlaces` (must be a real `<a href>` and **not** appear as visible text), `regex`, `sin_urls_externas`. It can be combined with `verificador`: `comprobar` runs first.
+- **Tokens**: each result includes `tokens_locales` (measured by Ollama, not paid by Claude) and `tokens_claude_aprox` (job bytes / 3.2). They are stored in `registro.jsonl` and shown by `recomendar_modelo`.
 
-Lecciones de la primera prueba real (una página de preguntas frecuentes):
+Lessons from real tests:
 
-- Escribe la `referencia` como el **texto final** (con el HTML de los enlaces). Notas como "(enlace mailto)" el modelo las copia tal cual.
-- `comprobar` ve texto, no comportamiento: para "ignora tildes" exige el código que lo hace (`regex` que busque `u0300-` o `u036f`), no solo `normalize('NFD')`.
-- Delegar conviene cuando el resultado es varias veces más grande que la instrucción, o en lotes de varias páginas con la misma plantilla. Una página suelta suele salir más barato escribirla directamente.
+- Write the `referencia` as the **final text** (with the HTML of the links). The model copies notes such as "(mailto link)" literally.
+- `comprobar` sees text, not behaviour: for "ignores accents" require the code that does it (a `regex` looking for `u0300-` or `u036f`), not just `normalize('NFD')`.
+- Delegating pays off when the result is several times larger than the instruction, or in batches of several pages with the same template. A single page is usually cheaper to write directly.
+- Small models do not handle long documents well: translating a 200-line README failed in 3 rounds (incomplete output), and `comprobar` caught it.
 
-## Cuándo delegar (perfiles actuales)
+## When to delegate (current profiles)
 
-| Tipo | ¿Delegar? | Modelo apto | No aptos |
+| Type | Delegate? | Suitable model | Unsuitable |
 |---|---|---|---|
-| `html` | Sí | qwen2.5-coder | medgemma2, nemotron, granite |
-| `tests` | Sí, con valores esperados dados | qwen2.5-coder | granite |
-| `portar` | Sí | medgemma2 | granite |
-| `redaccion` | Sí, con cifras dadas | nemotron | granite |
-| `boilerplate` | Sí, si es grande | qwen2.5-coder | granite |
-| `numerico` | **No**: lo escribe Claude | — | todos (0/4 módulos numéricos de prueba) |
-| `resumen-datos` | **No**: se hace con un script | — | todos |
+| `html` | Yes | qwen2.5-coder | medgemma2, nemotron, granite |
+| `tests` | Yes, with given expected values | qwen2.5-coder | granite |
+| `portar` | Yes | medgemma2 | granite |
+| `redaccion` | Yes, short text with given figures | nemotron | granite |
+| `boilerplate` | Yes, if large | qwen2.5-coder | granite |
+| `numerico` | **No**: Claude writes it | — | all (0/4 numeric test modules) |
+| `resumen-datos` | **No**: done with a script | — | all |
 
-Delegar compensa cuando la salida es grande o repetitiva y hay un verificador automático. Con salidas de menos de 5 KB el prompt cuesta casi lo mismo que la entrega. Los perfiles salen de pocas muestras: el registro sirve para corregirlos.
+Delegating pays off when the output is large or repetitive and there is an automatic verifier. With outputs under 5 KB the prompt costs almost as much as the delivery. The profiles come from few samples: the log is there to correct them.
 
-## Seguridad
+## Security
 
-- Escribe solo dentro de `entregas/` y **nunca sobrescribe**: si el archivo existe, falla.
-- No escribe a través de enlaces simbólicos ni fuera del repositorio.
-- Lee solo texto de hasta 100 KB por archivo (máximo 10 archivos y 300 KB en total). Rechaza `.git`, `node_modules`, `.env*`, `.dev.vars` y `.ssh`.
-- La lista de rutas prohibidas no distingue mayúsculas y cubre claves habituales (`.aws`, `.npmrc`, `*.pem`, `id_rsa`, `credentials*`, etc.). Rechaza respuestas de más de 1 MB y no sigue redirecciones de Ollama.
-- La instrucción se guarda en `entregas/<id>/tarea.json`: no pongas secretos en ella. Más detalles y cómo reportar un problema en [SECURITY.md](SECURITY.md).
-- No tiene herramientas para borrar ni para cambiar de rama. El commit incluye solo la carpeta de la entrega.
-- Los verificadores de `ejecutar_trabajos` corren sin shell, con una lista cerrada de programas y con la carpeta del repositorio como directorio de trabajo. Ojo: un script de verificación dentro del repo corre con los permisos del usuario.
-- Solo habla con Ollama en la misma máquina. Los modelos permitidos son una lista cerrada.
-- Por defecto apaga el razonamiento (`think: false`). Si el modelo no lo acepta, reintenta sin ese parámetro.
+- It writes only inside `entregas/` and **never overwrites**: if the file exists, it fails.
+- It does not write through symbolic links or outside the repository.
+- It reads only text files up to 100 KB each (at most 10 files and 300 KB in total). It rejects `.git`, `node_modules`, `.env*`, `.dev.vars` and `.ssh`.
+- The list of forbidden paths is case-insensitive and covers common secrets (`.aws`, `.npmrc`, `*.pem`, `id_rsa`, `credentials*`, etc.). It rejects responses over 1 MB and does not follow redirects from Ollama.
+- The instruction is saved in `entregas/<id>/tarea.json`: do not put secrets in it. More details and how to report a problem in [SECURITY.md](SECURITY.md).
+- It has no tools to delete or to switch branches. The commit includes only the delivery folder.
+- The verifiers of `ejecutar_trabajos` run without a shell, with a closed list of programs and with the repository folder as working directory. Note: a verification script inside the repo runs with the user's permissions.
+- It only talks to Ollama on the same machine. The allowed models are a closed list.
+- Reasoning is off by default (`think: false`). If the model does not accept it, it retries without that parameter.
 
-## Límites conocidos
+## Known limits
 
-- Probado con un Ollama simulado (22 pruebas automáticas y una prueba de estrés de 2000 pruebas simuladas, `npm run estres`: 1800 con solicitudes válidas y 200 con solicitudes inválidas que deben ser rechazadas, como modelo no permitido, rutas fuera de `entregas/` o archivos de entrada prohibidos) y, en una prueba corta, con Ollama real y 4 modelos (qwen2.5-coder:7b, granite3.1-moe:3b, nemotron-3-nano:4b-mlx y medgemma2:e4b) con tareas de una función; los tiempos con tareas largas no están medidos.
-- Los modelos pequeños cometen errores de dominio: toda entrega debe ser revisada antes de fusionarla.
-- Las tareas en curso y en cola se pierden si se cierra la app; las entregas terminadas quedan en git.
-- `publicar_entregas` usa tus credenciales de git; sin sesión iniciada falla sin pedir contraseña.
+- Tested with a simulated Ollama (30 automated tests and a stress test of 2000 simulated requests, `npm run estres`: 1800 valid requests and 200 invalid ones that must be rejected, such as a model that is not allowed, paths outside `entregas/` or forbidden input files) and with real Ollama and 4 models (qwen2.5-coder:7b, granite3.1-moe:3b, nemotron-3-nano:4b-mlx and medgemma2:e4b), with single-function tasks and HTML pages.
+- Small models make domain mistakes: every delivery must be reviewed before merging.
+- Running and queued tasks are lost if the app is closed; finished deliveries stay in git.
+- `publicar_entregas` uses your git credentials; without a signed-in session it fails without asking for a password.
 
-## Pruebas
+## Tests
 
 ```
-npm test          # 22 pruebas automáticas con un Ollama simulado
-npm run auditoria # avisa de dependencias con vulnerabilidades conocidas
-npm run estres   # estrés: 2000 pruebas simuladas (unos 3 a 4 minutos)
+npm test          # 30 automated tests with a simulated Ollama
+npm run auditoria # warns about dependencies with known vulnerabilities
+npm run estres    # stress: 2000 simulated requests (about 3 to 4 minutes)
 ```
 
-Más ejemplos de uso y tiempos medidos en [docs/ejemplos.md](docs/ejemplos.md).
+More usage examples and measured times in [docs/ejemplos.md](docs/ejemplos.md) (in Spanish).
 
-## Preguntas frecuentes
+## FAQ
 
-**¿Necesita internet o una cuenta en la nube?** No para trabajar: solo habla con Ollama en tu propia máquina. La única operación de red es `publicar_entregas`, que hace `git push` con tus credenciales.
+**Does it need internet or a cloud account?** Not to work: it only talks to Ollama on your own machine. The only network operation is `publicar_entregas`, which runs `git push` with your credentials.
 
-**¿Con qué clientes funciona?** Es un servidor MCP por stdio. Está probado con la app de Claude; otros clientes MCP que ejecuten servidores locales deberían funcionar, pero no están probados.
+**Which clients does it work with?** It is an MCP server over stdio. It is tested with the Claude app; other MCP clients that run local servers should work, but they are not tested.
 
-**¿Puede borrar o sobrescribir mis archivos?** No: no tiene herramientas para borrar, no sobrescribe y escribe solo en `entregas/` (ver Seguridad).
+**Can it delete or overwrite my files?** No: it has no tools to delete, it does not overwrite and it writes only to `entregas/` (see Security).
 
-**¿Por qué una tarea a la vez?** Para que los modelos no compitan por la memoria. Antes de cada tarea se descargan los demás modelos.
+**Why one task at a time?** So the models do not compete for memory. Before each task the other models are unloaded.
 
-**¿Puedo usar otros modelos?** Sí, con `ORQ_MODELOS` (lista separada por comas). Solo se aceptan los de esa lista.
+**Can I use other models?** Yes, with `ORQ_MODELOS` (comma-separated list). Only the models in that list are accepted.
 
-**¿Qué tan fiable es lo que entrega un modelo pequeño?** Puede equivocarse: revisa cada entrega antes de fusionarla.
+**How reliable is the output of a small model?** It can be wrong: review every delivery before merging it.
 
-**¿Cómo reporto una vulnerabilidad?** En privado, desde Security → Report a vulnerability (ver [SECURITY.md](SECURITY.md)).
+**How do I report a vulnerability?** Privately, from Security → Report a vulnerability (see [SECURITY.md](SECURITY.md)).
 
-## Contribuir
+## Contributing
 
-Las mejoras son bienvenidas: abre un *issue* o un *pull request*. Antes de enviar cambios ejecuta `npm test` (debe pasar sin errores). Guía y lista de seguridad en [CONTRIBUTING.md](CONTRIBUTING.md). Mantén las reglas de la sección Seguridad: no agregar herramientas que borren, cambien de rama o salgan de la máquina local.
+Improvements are welcome: open an *issue* or a *pull request*. Before sending changes run `npm test` (it must pass with no errors). Guide and security checklist in [CONTRIBUTING.md](CONTRIBUTING.md). Keep the rules of the Security section: do not add tools that delete, switch branches or leave the local machine.
 
-## Licencia
+## License
 
 [MIT](LICENSE)

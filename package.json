@@ -1,7 +1,32 @@
 {
   "name": "orquestador-local",
-  "version": "0.1.0",
-  "description": "Servidor MCP que reparte tareas a modelos locales de Ollama, de a una, y deja las entregas en una carpeta de un repositorio git.",
+  "version": "0.2.0",
+  "description": "MCP server that delegates tasks from Claude to local Ollama models, one at a time, with a verify-and-retry loop, templates, built-in checks and token metrics; each result is saved as a file and a git commit.",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "claude",
+    "claude-code",
+    "ollama",
+    "local-llm",
+    "llm",
+    "llm-orchestration",
+    "ai-agents",
+    "code-generation",
+    "task-queue",
+    "self-hosted",
+    "privacy",
+    "token-optimization"
+  ],
+  "homepage": "https://github.com/qwat-dev/orquestador-local#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/qwat-dev/orquestador-local.git"
+  },
+  "bugs": {
+    "url": "https://github.com/qwat-dev/orquestador-local/issues"
+  },
   "scripts": {
     "start": "node src/principal.js",
     "test": "node --test",
