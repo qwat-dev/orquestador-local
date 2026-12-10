@@ -88,6 +88,50 @@ Reiniciar la app después de agregarlo.
 | `cancelar_tarea` | Cancela una tarea en cola o en ejecución. |
 | `listar_entregas` | Tareas recientes, también las de sesiones anteriores. |
 | `publicar_entregas` | `git push` de la rama actual. Nunca sube `main` ni `master`. |
+| `recomendar_modelo` | Para un tipo de tarea: si conviene delegarlo, modelos aptos y no aptos, y lo que dice el registro de mediciones. |
+| `ejecutar_trabajos` | Lote de trabajos con ciclo verificado: prompt estructurado, modelo, verificador y correcciones automáticas. Devuelve el id del lote. |
+| `estado_lote` | Resultado por trabajo: ok, rondas, archivo que pasó o primeras líneas de los fallos. |
+
+## Ciclo verificado (recomendado)
+
+Lo que aprendimos midiendo (ver `medicion/RESULTADOS.md` en el repo `prueba-orquestacion-local`):
+
+1. **Orquestar paso a paso no ahorra tokens**: cada espera y cada corrección es un turno de Claude. `ejecutar_trabajos` hace todo el ciclo dentro del servidor y Claude solo lee el resultado final.
+2. **Los modelos copian bien y calculan mal**: cada trabajo lleva `referencia` con valores calculados por código.
+3. **La plantilla va en el servidor** (`src/plantilla.js`): Claude solo escribe lo que cambia (tarea, ids, referencia).
+4. **La corrección lleva solo el fallo concreto** (`src/retro.js`), no la cola de un traceback.
+5. **No todo se delega** (`src/perfiles.js`): `numerico` y `resumen-datos` se rechazan siempre; cada modelo tiene tipos aptos y no aptos.
+6. **Cada trabajo queda medido** en `entregas/registro.jsonl` (modelo, tipo, ok, rondas, bytes escritos por Claude y bytes generados). `recomendar_modelo` lo resume.
+
+Ejemplo de trabajo:
+
+```json
+{
+  "modelo": "qwen2.5-coder:7b", "tipo": "html", "tarea": "crea ndvi.html, calculadora de NDVI.",
+  "ids": ["nir (input)", "rojo (input)", "calcular (button)", "resultado (p)"],
+  "referencia": ["nir=0.8, rojo=0.2 -> 0.600"],
+  "salida": "ndvi.html",
+  "verificador": { "programa": "node", "args": ["pruebas/verificar.mjs", "{archivo}"] }
+}
+```
+
+El verificador termina con código 0 si la entrega pasa. Se ejecuta **sin shell** y solo con `node`, `python3`, `python`, `pytest` o `npm` (o una ruta dentro del repo, como `.venv/bin/python`).
+
+Por consola: `ORQ_CARPETA=<repo> node src/ciclo.js trabajos.json`.
+
+## Cuándo delegar (perfiles actuales)
+
+| Tipo | ¿Delegar? | Modelo apto | No aptos |
+|---|---|---|---|
+| `html` | Sí | qwen2.5-coder | medgemma2, nemotron, granite |
+| `tests` | Sí, con valores esperados dados | qwen2.5-coder | granite |
+| `portar` | Sí | medgemma2 | granite |
+| `redaccion` | Sí, con cifras dadas | nemotron | granite |
+| `boilerplate` | Sí, si es grande | qwen2.5-coder | granite |
+| `numerico` | **No**: lo escribe Claude | — | todos (0/4 módulos numéricos de prueba) |
+| `resumen-datos` | **No**: se hace con un script | — | todos |
+
+Delegar compensa cuando la salida es grande o repetitiva y hay un verificador automático. Con salidas de menos de 5 KB el prompt cuesta casi lo mismo que la entrega. Los perfiles salen de pocas muestras: el registro sirve para corregirlos.
 
 ## Seguridad
 
@@ -97,6 +141,7 @@ Reiniciar la app después de agregarlo.
 - La lista de rutas prohibidas no distingue mayúsculas y cubre claves habituales (`.aws`, `.npmrc`, `*.pem`, `id_rsa`, `credentials*`, etc.). Rechaza respuestas de más de 1 MB y no sigue redirecciones de Ollama.
 - La instrucción se guarda en `entregas/<id>/tarea.json`: no pongas secretos en ella. Más detalles y cómo reportar un problema en [SECURITY.md](SECURITY.md).
 - No tiene herramientas para borrar ni para cambiar de rama. El commit incluye solo la carpeta de la entrega.
+- Los verificadores de `ejecutar_trabajos` corren sin shell, con una lista cerrada de programas y con la carpeta del repositorio como directorio de trabajo. Ojo: un script de verificación dentro del repo corre con los permisos del usuario.
 - Solo habla con Ollama en la misma máquina. Los modelos permitidos son una lista cerrada.
 - Por defecto apaga el razonamiento (`think: false`). Si el modelo no lo acepta, reintenta sin ese parámetro.
 

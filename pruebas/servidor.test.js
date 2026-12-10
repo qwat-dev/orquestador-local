@@ -17,7 +17,7 @@ test('el servidor MCP expone las herramientas y completa una tarea de punta a pu
   await Promise.all([servidor.connect(extremoServidor), cliente.connect(extremoCliente)]);
 
   const nombres = (await cliente.listTools()).tools.map((t) => t.name).sort();
-  assert.deepEqual(nombres, ['cancelar_tarea', 'estado_tarea', 'iniciar_tarea', 'listar_entregas', 'listar_modelos', 'publicar_entregas']);
+  assert.deepEqual(nombres, ['cancelar_tarea', 'ejecutar_trabajos', 'estado_lote', 'estado_tarea', 'iniciar_tarea', 'listar_entregas', 'listar_modelos', 'publicar_entregas', 'recomendar_modelo']);
 
   const modelos = datos(await cliente.callTool({ name: 'listar_modelos', arguments: {} }));
   assert.deepEqual(modelos.permitidos, ['modelo-a', 'modelo-b']);
