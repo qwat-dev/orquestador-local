@@ -31,7 +31,7 @@ export async function ollamaFalso({ respuestas = {}, cargados = [], rechazarThin
         const r = respuestas[datos.model];
         // Una lista da una respuesta distinta por llamada (la última se repite).
         const texto = Array.isArray(r) ? (r.length > 1 ? r.shift() : r[0]) : r;
-        return enviar(200, { response: texto ?? 'texto de prueba', done: true });
+        return enviar(200, { response: texto ?? 'texto de prueba', done: true, prompt_eval_count: 100, eval_count: 10 });
       }
       return enviar(404, { error: 'no existe' });
     });
